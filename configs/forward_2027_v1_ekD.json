@@ -1,0 +1,28 @@
+{
+  "ek_id": "forward_2027_v1_ekD",
+  "parent_manifest": "configs/forward_2027_v1.json",
+  "prior_eks": [
+    "configs/forward_2027_v1_ekB.json",
+    "configs/forward_2027_v1_ekC.json"
+  ],
+  "frozen_at_utc": "2026-12-20T15:08:00Z",
+  "status": "frozen_awaiting_2027_forward_dates",
+  "selection_disclosure": {
+    "selection_type": "post_hoc_exploratory_candidates",
+    "label": "keşif adayı, seçim döneminde olumlu, kontrol döneminde lideri geçmedi",
+    "note": "K1 ve K2, 2017-2022 seçim döneminde olumlu nokta tahmini verdi; 2023-2025 kontrol döneminde lideri (12-1 Momentum) geçemedi. Ayar yapılmadan 2027 gerçek ileri testi için donduruldu."
+  },
+  "frozen_candidates": [
+    {
+      "id": "k1_lgb_gru_mom",
+      "rule": "equal-weight rank average: (rank(LGB T+M+Alpha, date_rank, 10 seeds) + rank(GRU 60g+F+M, date_rank, 10 seeds) + rank(12-1 Momentum)) / 3"
+    },
+    {
+      "id": "k2_resid_plus_mom",
+      "rule": "0.5 * ((rank(LGB_resid, 10 seeds) + rank(GRU_resid, 10 seeds)) / 2) + 0.5 * rank(12-1 Momentum); residual target = date_rank(ret63) - beta * date_rank(mom_12_1)"
+    }
+  ],
+  "cost_simulator": "real one-way turnover (2.0 * one_way_to * 20 bps / 10000), top/bottom 20%, 3 overlapping tranches, 63d hold, 21d rebalance",
+  "embargo_business_days": 84,
+  "decision_rule": "Evaluate paired difference (cand - Leader_12_1) in beta/vol/sector-neutral IC with 90% circular date-block bootstrap CI. If CI contains zero, result is 'kanıtlanmadı'. No re-tuning."
+}

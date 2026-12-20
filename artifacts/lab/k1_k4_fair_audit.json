@@ -1,0 +1,68 @@
+{
+  "executed_at_utc": "2026-12-20T16:00:49.795425+00:00",
+  "leg_audit_2017_2022": {
+    "Leader_12_1": {
+      "dates": 69,
+      "long_excess_bps": 79.37470966188276,
+      "short_excess_bps": -34.102428686966405,
+      "avg_one_way_to_pct": 23.28015952143567,
+      "avg_ex_ante_net_beta": -0.040669513534651314,
+      "realized_ols_beta": -0.36270497855522565,
+      "gross_0bps_cum_pct": 4.434783843242007,
+      "net_20bps_real_to_cum_pct": 2.1187052025998465,
+      "net_20bps_fixed100_cum_pct": -4.745942656759805
+    },
+    "K1_LGB+GRU+Mom": {
+      "dates": 69,
+      "long_excess_bps": 145.34783468824497,
+      "short_excess_bps": 137.0441058361561,
+      "avg_one_way_to_pct": 36.55259565038355,
+      "avg_ex_ante_net_beta": 0.12476479243899437,
+      "realized_ols_beta": 0.19350710253489503,
+      "gross_0bps_cum_pct": 37.503433028791,
+      "net_20bps_real_to_cum_pct": 32.86267816938675,
+      "net_20bps_fixed100_cum_pct": 25.462197536755227
+    },
+    "K2_Resid+Mom": {
+      "dates": 69,
+      "long_excess_bps": 93.08112202243265,
+      "short_excess_bps": 132.22087146927493,
+      "avg_one_way_to_pct": 32.87851268598572,
+      "avg_ex_ante_net_beta": 0.07705953066199725,
+      "realized_ols_beta": -0.026568627754016177,
+      "gross_0bps_cum_pct": 29.12391755087016,
+      "net_20bps_real_to_cum_pct": 25.178089624751188,
+      "net_20bps_fixed100_cum_pct": 17.807009877793046
+    },
+    "K3_LGB+GRU": {
+      "dates": 69,
+      "long_excess_bps": 182.55348709087002,
+      "short_excess_bps": 110.41398381389376,
+      "avg_one_way_to_pct": 37.102418836386974,
+      "avg_ex_ante_net_beta": 0.16123456089359348,
+      "realized_ols_beta": 0.42845522930026025,
+      "gross_0bps_cum_pct": 38.33173314847498,
+      "net_20bps_real_to_cum_pct": 33.59510643461252,
+      "net_20bps_fixed100_cum_pct": 26.21798822302772
+    }
+  },
+  "fair_k1_vs_k4": {
+    "seeds_each": [
+      42,
+      102,
+      202,
+      302,
+      402
+    ],
+    "n_k4_draws": 10,
+    "k1_102d_neutral_ic": 0.02870702474095034,
+    "k4_102d_neutral_ic_mean": 0.013905518954388412,
+    "k4_102d_neutral_ic_std": 0.004801390448924698,
+    "diff_mean": 0.01480150578656193,
+    "ci90": [
+      0.0017321144519244567,
+      0.02724007185185164
+    ],
+    "label": "KANIT"
+  }
+}
