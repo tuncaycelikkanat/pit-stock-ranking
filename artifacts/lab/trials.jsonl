@@ -36,3 +36,4 @@
 {"trial": 36, "timestamp_utc": "2026-12-20T12:37:44.575330+00:00", "step": "ADIM_4_dev_portfolio_layer", "new_configs": 0, "notes": "Dev 2017-2022 portfolio layer (5/10/20/40 bps, turnover, neutral L/S) for frozen v3 arms"}
 {"trial": 37, "timestamp_utc": "2026-12-20T12:49:52.741700+00:00", "step": "data_consistency_audit_v3_ekA", "new_configs": 0, "notes": "Zero new configs. Consistency audit of quotes_2026 vs prices_full and Arm 1 2026 inputs."}
 {"trial": 38, "timestamp_utc": "2026-12-20T12:55:46.267109+00:00", "step": "pead_event_study_and_2012_2016_diag", "new_configs": 0, "notes": "Diagnostic only: 20,831 Item 2.02 event study + clean 2012-2016 untrained signal check. No model training or tuning."}
+{"trial": 39, "timestamp_utc": "2026-12-20T13:10:25.956582+00:00", "step": "beat_leader_v1_tournament", "new_configs": 4, "notes": "4 low-DOF candidates vs 12-1 Momentum on 102 dates (2017-2025) + clean 2012-2016 check for Idio Mom."}
