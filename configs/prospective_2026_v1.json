@@ -1,0 +1,23 @@
+{
+  "study": "2026 three-arm feature comparison",
+  "test_start": "2026-01-01",
+  "data_through": "2026-12-18",
+  "last_forecast": "2026-09-16",
+  "last_target": "2026-12-15",
+  "forecast_dates": 9,
+  "horizon": 63,
+  "embargo": 5,
+  "sampling_stride": 21,
+  "price_features": ["price_ret_21", "price_ret_63", "price_vol_63"],
+  "price_feature_cutoff": "last close before forecast",
+  "gold_proxy": "GLD adjusted close throughout train and test",
+  "arms": ["fundamental", "fundamental_macro", "fundamental_price"],
+  "models": ["RandomForest", "Lasso", "XGBoost"],
+  "lasso_alpha": 0.02,
+  "minimum_daily_pairs": 260,
+  "bootstrap_draws": 5000,
+  "bootstrap_block_dates": 3,
+  "bootstrap_seed": 60132,
+  "minimum_rank_ic_gain": 0.005,
+  "comparison_family": 6
+}

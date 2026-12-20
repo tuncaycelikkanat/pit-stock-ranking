@@ -1,0 +1,68 @@
+{
+  "ek_id": "deney2_2026_v3_ekA",
+  "parent_manifest": "configs/deney2_2026_v3.json",
+  "parent_manifest_sha256": "ce3ce5547869b3e8c65e42d9ce805789253308d1530fd6df4a35dce6637cc3ea",
+  "created_at_utc": "2026-12-20T12:51:00Z",
+  "data_audit": {
+    "prices_full_parquet": {
+      "path": "data/interim/prices_full.parquet",
+      "mtime_local": "2026-12-18 20:03:20 +0300",
+      "size_bytes": 30624083,
+      "sha256": "0fddc9e631e7bca55983860afb922573796cc471085dd694c68a2ac6ea0a12c3"
+    },
+    "quotes_2026_parquet": {
+      "path": "data/interim/prospective_2026_v1/quotes.parquet",
+      "mtime_local": "2026-12-19 16:35:45 +0300",
+      "size_bytes": 1221579,
+      "sha256": "f2eb7974963f17cd971d1cebe7a8673fbe1596fc1967abe57d96ea7f82e323f9"
+    },
+    "ohlcv_full_parquet": {
+      "path": "data/interim/ohlcv_full.parquet",
+      "mtime_local": "2026-12-20 15:02:05 +0300",
+      "size_bytes": 33009982,
+      "sha256": "9fec03553c48c21c9a99bafe5ba774e913a95e0e17377e837f57dd738dbe69f4",
+      "used_by_arm1_in_2026": false,
+      "rows_in_2026": 0
+    },
+    "sec_8k_full_archive_parquet": {
+      "path": "data/interim/sec_8k_full_archive.parquet",
+      "mtime_local": "2026-12-20 15:17:40 +0300",
+      "size_bytes": 2563088,
+      "sha256": "2d71b5e7c85ce2590d086214c9cfe3ef5e39968de49d15fadde1b171adc8e083",
+      "max_filing_date": "2026-12-17",
+      "rows_in_2026": 3564,
+      "item_202_in_2026": 1227,
+      "used_by_arm1_in_2026": true
+    },
+    "macro_used_by_arm1": false,
+    "arm1_2026_nan_columns": 0,
+    "arm1_2026_inf_columns": 0,
+    "arm1_2026_ear_coverage_pct": 99.54
+  },
+  "overlap_check_2025_last_60d": {
+    "overlap_rows_total": 30846,
+    "overlap_dates_total": 106,
+    "overlap_range": "2025-08-01 to 2025-12-31",
+    "close_mean_rel_diff": 0.0,
+    "close_max_rel_diff": 0.0,
+    "close_diff_tickers_gt_1e6": 0,
+    "adj_close_mean_rel_diff": 0.0001703666,
+    "adj_close_max_rel_diff": 0.01743188,
+    "adj_close_diff_tickers_gt_1e3": 5,
+    "adj_close_top_diff_tickers": {
+      "PCAR": 0.017431878992942983,
+      "HBAN": 0.011859440104501604,
+      "OMC": 0.00933504056439258,
+      "IP": 0.0065914546475128915,
+      "IFF": 0.005048813737478761
+    }
+  },
+  "target_formula_verification": {
+    "file": "src/lab/run_deney2_2026_v3.py",
+    "line": 329,
+    "code": "target_ret_map[d] = np.log((p1 / p0).where((p0 > 0) & (p1 > 0)))",
+    "same_formula_train_and_2026": true,
+    "dividend_revision_note": "2026-12-01 sonrası hedef tarihleri (son hedef 2026-12-15) Yahoo Finance adj_close geriye dönük temettü düzeltmelerine açıktır; ancak 2026-12-19 tarihli anlık görüntü hash'i sabitlenmiştir."
+  },
+  "eval_2026_predictions_sha256": "c7d40797969eab912d01c33c32019401bce5dde972128dd277409d72c1982609"
+}

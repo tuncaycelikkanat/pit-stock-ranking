@@ -1,0 +1,33 @@
+mode: pilot
+start_date: "2012-01-01"
+end_date: "2025-12-31"
+fetch_start_date: "2009-01-01"
+
+sampling_stride_days: 21
+target_horizon_days: 63
+history_quarters: 8
+
+num_threads: 4
+seeds: [42, 102, 202, 302, 402]
+
+universe:
+  AAPL: "0000320193"
+  MSFT: "0000789019"
+  JPM: "0000019617"
+  XOM: "0000034088"
+  MCD: "0000063908"
+
+sec:
+  max_requests_per_sec: 8.0
+  timeout_sec: 30
+  max_retries: 4
+
+macro:
+  cpi_fallback_lag_days: 35
+  rolling_windows: [21, 63, 252]
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  artifacts_dir: "artifacts"

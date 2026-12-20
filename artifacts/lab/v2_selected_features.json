@@ -1,0 +1,134 @@
+{
+  "ftmix_fs24_survived_ge2_folds": [
+    {
+      "feature": "real_policy_rate_z",
+      "folds": 3
+    },
+    {
+      "feature": "cpi_yoy",
+      "folds": 3
+    },
+    {
+      "feature": "loo_sic_z_net_debt_to_assets",
+      "folds": 3
+    },
+    {
+      "feature": "term_spread_chg_63d",
+      "folds": 3
+    },
+    {
+      "feature": "ix_roa_x_vix",
+      "folds": 3
+    },
+    {
+      "feature": "y2_chg_63d",
+      "folds": 3
+    },
+    {
+      "feature": "term_spread",
+      "folds": 3
+    },
+    {
+      "feature": "ix_rev_growth_x_cpi",
+      "folds": 2
+    },
+    {
+      "feature": "roa",
+      "folds": 2
+    },
+    {
+      "feature": "cs_z_tech_mom_12_1",
+      "folds": 2
+    },
+    {
+      "feature": "ix_vol63_x_vix",
+      "folds": 2
+    },
+    {
+      "feature": "fcf_margin",
+      "folds": 2
+    },
+    {
+      "feature": "tech_vol_63d",
+      "folds": 2
+    },
+    {
+      "feature": "gross_profitability",
+      "folds": 2
+    },
+    {
+      "feature": "loo_sic_z_roa",
+      "folds": 2
+    },
+    {
+      "feature": "cs_z_tech_vol_63d",
+      "folds": 2
+    },
+    {
+      "feature": "loo_sic_z_fcf_margin",
+      "folds": 2
+    },
+    {
+      "feature": "loo_sic_z_bp",
+      "folds": 2
+    }
+  ],
+  "tm_fs16_survived_ge2_folds": [
+    {
+      "feature": "term_spread",
+      "folds": 3
+    },
+    {
+      "feature": "real_policy_rate_z",
+      "folds": 3
+    },
+    {
+      "feature": "gold_ret_21d",
+      "folds": 3
+    },
+    {
+      "feature": "cs_z_tech_mom_12_1",
+      "folds": 3
+    },
+    {
+      "feature": "tech_mom_12_1",
+      "folds": 3
+    },
+    {
+      "feature": "tech_vol_21d",
+      "folds": 3
+    },
+    {
+      "feature": "cs_z_tech_vol_63d",
+      "folds": 3
+    },
+    {
+      "feature": "cpi_yoy",
+      "folds": 3
+    },
+    {
+      "feature": "gold_vol_63d",
+      "folds": 3
+    },
+    {
+      "feature": "cs_z_tech_drawdown_252d",
+      "folds": 2
+    },
+    {
+      "feature": "tech_vol_63d",
+      "folds": 2
+    },
+    {
+      "feature": "cs_z_tech_rsi_14",
+      "folds": 2
+    },
+    {
+      "feature": "tech_drawdown_252d",
+      "folds": 2
+    },
+    {
+      "feature": "term_spread_chg_63d",
+      "folds": 2
+    }
+  ]
+}

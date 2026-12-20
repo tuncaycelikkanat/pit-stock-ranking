@@ -1,0 +1,76 @@
+{
+  "protocol_id": "deney2_2026_v1",
+  "frozen_date": "2026-12-20",
+  "status": "frozen_pending_2026_evaluation",
+  "universe": {
+    "source": "data/interim/phase2_frozen_universe.parquet",
+    "n_issuers": 291,
+    "survivorship_note": "Frozen 2012-cohort surviving issuers; limitation carried into 2026 reporting."
+  },
+  "calendar": {
+    "grid": "XNYS 21-session forecast grid continuing from 2012",
+    "horizon_sessions": 63,
+    "embargo_sessions": 5,
+    "train_cutoff": "date < 2026-01-01 AND lab_target_date < 2026-01-01 AND >= 68 business days before first 2026 forecast"
+  },
+  "arms": [
+    {
+      "id": "arm1_lgb_t_alpha_ear",
+      "model": "LGBMRegressor",
+      "target_mode": "vol_scaled",
+      "hyperparameters": {
+        "n_estimators": 64,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "learning_rate": 0.04,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.75,
+        "min_child_samples": 40,
+        "reg_lambda": 2.0
+      },
+      "seeds": [42, 102, 202, 302, 402, 502, 602, 702, 802, 902],
+      "feature_blocks": [
+        "technical (strictly <= t-1, incl. SMA20/50/200, EMA20/50/63, RSI14, MACD, BB %B, mom_12_1, vol, drawdown, cs_z)",
+        "alpha_tech (strictly <= t-1: beta 63/126d, idio ret/vol, downside vol, skew, 52w low dist, sector-rel ret/vol/RSI)",
+        "ear_full_archive (SEC 8-K Item 2.02 from sec_8k_full_archive.parquet, acceptanceDateTime ET after-hours rule, window <= t-1)"
+      ],
+      "preprocessing": "fold-internal 1%/99% winsorize + median impute (no scaling)"
+    },
+    {
+      "id": "arm2_mom_rev_lowvol_blend",
+      "model": "linear_equal_weight_zscore",
+      "features": [
+        "+tech_mom_12_1",
+        "-tech_ret_21d",
+        "-tech_vol_63d"
+      ],
+      "preprocessing": "same-date cross-sectional z-score, missing contributes 0.0"
+    }
+  ],
+  "portfolio_rule": {
+    "selection": "top/bottom 20% equal-weight (vol-scaled option secondary)",
+    "tranches": 3,
+    "holding_sessions": 63,
+    "rebalance_sessions": 21,
+    "primary_cost_bps": 20,
+    "cost_sensitivity_bps": [5, 10, 20, 40]
+  },
+  "evaluation": {
+    "primary_metric": "beta/vol/sector-neutralized daily Spearman Rank IC",
+    "secondary_metrics": [
+      "raw daily Spearman Rank IC",
+      "20 bps net L/S return, Sharpe, Max DD"
+    ],
+    "pass_criteria_for_arm1": {
+      "mean_neutral_ic_gt": 0.02,
+      "pct_positive_dates_ge": 0.6,
+      "must_beat_arm2_mean_neutral_ic": true
+    },
+    "if_failed": "Conclude no proven edge on this universe/signal set; stop adding features and address universe/survivorship/data breadth."
+  },
+  "trial_count_note": {
+    "deney3_arms_run": 7,
+    "ear_falsification_arms_run": 4
+  }
+}

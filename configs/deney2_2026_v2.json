@@ -1,0 +1,110 @@
+{
+  "protocol_id": "deney2_2026_v2",
+  "supersedes": "configs/deney2_2026_v1.json",
+  "frozen_at_utc": "2026-12-20T12:22:00Z",
+  "status": "frozen_pending_2026_evaluation",
+  "pre_registration_disclosure": {
+    "2026_prices_or_targets_accessed_by_lab": false,
+    "arm1_selection_type": "post_hoc_from_2017_2025_experiments",
+    "prior_2023_2025_exposure": "2023-2025 was inspected by prior pilot Ridge smoke test, holdout_eval_v1, verify_alpha_v3, deney3, and ear_falsification.",
+    "cumulative_trial_count": {
+      "lab_trials_jsonl": 32,
+      "lab_experiments_v2": 11,
+      "lab_sequential_6snap": 9,
+      "lab_daily_60d_seq": 6,
+      "lab_benchmark_8k": 8,
+      "lab_alpha_v3": 20,
+      "lab_deney1_macro_placebo": 9,
+      "lab_deney3_new_sources": 6,
+      "lab_ear_falsification": 4,
+      "total_lab_configurations_approx": 105,
+      "prior_main_repo_phase4_fold_runs": 420,
+      "prior_main_repo_phase5_runs": 240
+    },
+    "note": "No git repository exists in workspace; hash timestamp is local file creation. Anchor externally (commit/email/timestamp) before opening 2026 outcomes."
+  },
+  "data_snapshots_sha256": {
+    "panel_full_parquet": "b9a272d8d49fee695a2f96ce8f2fde84c0d7df2b6a60fc6c8c63f320b7d904c4",
+    "ohlcv_full_parquet": "9fec03553c48c21c9a99bafe5ba774e913a95e0e17377e837f57dd738dbe69f4",
+    "sec_8k_full_archive_parquet": "2d71b5e7c85ce2590d086214c9cfe3ef5e39968de49d15fadde1b171adc8e083",
+    "prices_full_parquet": "0fddc9e631e7bca55983860afb922573796cc471085dd694c68a2ac6ea0a12c3",
+    "macro_daily_parquet": "ddb4f325088c96a216f682942cdf335741e76102ccb4f35dc290f160e538378b"
+  },
+  "universe": {
+    "source": "data/interim/phase2_frozen_universe.parquet",
+    "n_issuers": 291,
+    "selection_basis": "Frozen 2012 S&P 500 cohort surviving issuers",
+    "survivorship_limitation": "Delisted issuers absent; direction and magnitude of bias unmeasured."
+  },
+  "calendar_and_training": {
+    "grid": "XNYS 21-session forecast grid continuing from 2012",
+    "horizon_sessions": 63,
+    "embargo_sessions": 5,
+    "min_forecast_gap_business_days": 68,
+    "realized_gap_business_days_expected": 87,
+    "training_rule": "Single pre-2026 fit using ONLY rows with date < 2026-01-01 AND lab_target_date < 2026-01-01 AND >= 68 business days before first 2026 forecast. No mid-2026 retraining, no hyperparameter/feature changes.",
+    "expected_2026_matured_forecasts": "approx 9 dates (2026-01-14 through 2026-09-16, last target 2026-12-15)"
+  },
+  "arms": [
+    {
+      "id": "arm1_lgb_t_alpha_ear",
+      "model": "LGBMRegressor",
+      "target_mode": "vol_scaled = clip((y_raw - date_mean(y_raw)) / clip(tech_vol_63d, 0.10, 1.50), -3.0, 3.0)",
+      "hyperparameters": {
+        "n_estimators": 64,
+        "max_depth": 4,
+        "num_leaves": 15,
+        "learning_rate": 0.04,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.75,
+        "min_child_samples": 40,
+        "reg_lambda": 2.0
+      },
+      "seeds": [42, 102, 202, 302, 402, 502, 602, 702, 802, 902],
+      "aggregation": "arithmetic mean of 10 seed predictions",
+      "feature_blocks": [
+        "technical (strictly <= t-1: ret_5/21/63/126/252d, mom_12_1, RSI14, MACD hist, SMA20/50/200 ratios, EMA20/50/63 ratios, BB %B, vol21/63, vol_ratio, drawdown_252d, sharpe_63d, cs_z)",
+        "alpha_tech (strictly <= t-1: beta 63/126d, idio ret 21/63d, idio vol 63d, downside vol 63d, skew 63d, dist_low_252d, ret_z_63d, sector-rel ret/vol/RSI)",
+        "ear_full_archive (SEC 8-K Item 2.02 from sec_8k_full_archive.parquet; acceptanceDateTime converted to America/New_York; >=16:00 ET shifts reaction day +1; ear_last_3d, ear_last_5d, ear_days_since; window <= t-1)"
+      ],
+      "preprocessing": "fold-internal 1%/99% winsorize + median impute (no scaling)"
+    },
+    {
+      "id": "arm2_mom_rev_lowvol_blend",
+      "model": "linear_equal_weight_zscore",
+      "features": [
+        "+tech_mom_12_1",
+        "-tech_ret_21d",
+        "-tech_vol_63d"
+      ],
+      "preprocessing": "same-date cross-sectional z-score, missing contributes 0.0"
+    }
+  ],
+  "neutralization_definition": {
+    "method": "Within each forecast date, OLS residualize both predictions and forward 63d returns on [1, z(alpha_beta_63d), z(tech_vol_63d), sic_2digit dummies with >= 5 issuers].",
+    "correlation": "Spearman Rank IC on residuals (constant date contributes 0.0)."
+  },
+  "portfolio_rule": {
+    "selection": "top/bottom 20% equal-weight long/short",
+    "tranches": 3,
+    "holding_sessions": 63,
+    "rebalance_sessions": 21,
+    "gross_exposure": 1.0,
+    "entry_exit": "next session close after forecast date",
+    "primary_cost_bps": 20,
+    "cost_sensitivity_bps": [5, 10, 20, 40],
+    "secondary_metrics": [
+      "cumulative net return",
+      "annualized Sharpe",
+      "max drawdown",
+      "turnover"
+    ]
+  },
+  "primary_evaluation_rule": {
+    "estimand": "Paired mean difference: delta = mean(neutral_IC(arm1) - neutral_IC(arm2)) across common 2026 forecast dates",
+    "uncertainty": "95% and 90% circular date-block bootstrap confidence intervals (block=3 consecutive forecast dates, 5000 draws, seed=60132)",
+    "reporting_contract": "Report exact delta, CI, per-date values, and both arms' absolute neutral/raw IC and 20 bps L/S without binary pass/fail over-interpretation on ~9-10 overlapping dates.",
+    "interpretive_guidance": "Treat any result on ~9-10 overlapping dates as low-power prospective evidence; strong claim requires multi-year shadow accumulation or expanded delisting-free universe."
+  }
+}

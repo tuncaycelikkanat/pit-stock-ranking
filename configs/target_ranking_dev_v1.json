@@ -1,0 +1,19 @@
+{
+  "scope": "development forecast and target dates before 2023-01-01",
+  "validation_years": [2017, 2019, 2021],
+  "model": "XGBoost",
+  "representation": "summary_stack",
+  "channels": "12 fundamental channels and their existing metadata",
+  "seeds": [42, 102, 202, 302, 402],
+  "targets": ["raw", "date_centered"],
+  "reference": {
+    "channels": ["ep", "bp", "sp", "fcfp"],
+    "method": "same-date z-scores, equally weighted, missing and constant values contribute zero"
+  },
+  "primary_metric": "paired mean daily Rank IC, constant score dates contribute zero",
+  "minimum_rank_ic_gain": 0.01,
+  "minimum_improved_folds": 2,
+  "minimum_gain_over_valuation": 0.0,
+  "bootstrap_draws": 2000,
+  "bootstrap_block_dates": 3
+}

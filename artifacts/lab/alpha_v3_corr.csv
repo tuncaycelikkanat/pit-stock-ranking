@@ -1,0 +1,6 @@
+,LGB T+M+Alpha (date_rank),XGB T+M+Alpha (date_rank),Ridge T+M+Alpha (date_rank),LSTM 60g+M (centered),GRU 60g+F+M (date_rank)
+LGB T+M+Alpha (date_rank),1.0,0.894,0.283,0.209,0.145
+XGB T+M+Alpha (date_rank),0.894,1.0,0.291,0.164,0.13
+Ridge T+M+Alpha (date_rank),0.283,0.291,1.0,0.197,0.001
+LSTM 60g+M (centered),0.209,0.164,0.197,1.0,0.147
+GRU 60g+F+M (date_rank),0.145,0.13,0.001,0.147,1.0

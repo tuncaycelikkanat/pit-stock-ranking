@@ -1,0 +1,16 @@
+{
+  "best_name": "LGB T+M+Alpha (vol_scaled)",
+  "best_record": {
+    "name": "LGB T+M+Alpha (vol_scaled)",
+    "mean_rank_ic": 0.04839788286427049,
+    "icir": 0.24746120808274275,
+    "pos_folds": "3/3",
+    "date_demeaned_r2": -0.1676036939465093,
+    "ls_net_ret_pct": 42.0180263822451,
+    "ls_sharpe": 0.4095598222546518,
+    "ls_max_dd_pct": -14.329045734985424,
+    "fold1_ic": 0.004078899622376887,
+    "fold2_ic": 0.08844310355276785,
+    "fold3_ic": 0.053282182925294796
+  }
+}

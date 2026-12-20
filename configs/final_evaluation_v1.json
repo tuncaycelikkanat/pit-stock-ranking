@@ -1,0 +1,83 @@
+{
+  "protocol": "finml-final-2023-2025-v1",
+  "state": "locked",
+  "mode": "full",
+  "period": {
+    "start": "2023-01-01",
+    "end_inclusive": "2025-12-31",
+    "calendar": "XNYS",
+    "forecast_stride_sessions": 21,
+    "target_horizon_sessions": 63,
+    "embargo_sessions": 5,
+    "first_forecast": "2023-01-09",
+    "last_forecast": "2025-09-15",
+    "forecast_dates": 33,
+    "last_target": "2025-12-12",
+    "last_exit": "2025-12-15",
+    "latest_refit_forecast_allowed": "2022-09-30",
+    "latest_refit_target_allowed": "2022-12-30",
+    "expected_last_refit_forecast": "2022-09-08",
+    "expected_last_refit_target": "2022-12-07"
+  },
+  "candidates": [
+    {
+      "family": "tabular",
+      "model": "RandomForest",
+      "representation": "summary_stack",
+      "arm": "full",
+      "selection_metric": "mean_rank_ic"
+    },
+    {
+      "family": "baselines",
+      "model": "Lasso",
+      "representation": "lag_stack",
+      "arm": "selected",
+      "selection_metric": "mean_rmse"
+    },
+    {
+      "family": "tabular",
+      "model": "XGBoost",
+      "representation": "summary_stack",
+      "arm": "full",
+      "selection_metric": "mean_date_demeaned_r2"
+    }
+  ],
+  "seeds": [
+    42,
+    102,
+    202,
+    302,
+    402
+  ],
+  "universe_ciks": 291,
+  "exclude_from_sensitivity": {
+    "AAPL": "0000320193",
+    "JPM": "0000019617",
+    "MCD": "0000063908",
+    "MSFT": "0000789019"
+  },
+  "calibration": {
+    "method": "vix_age",
+    "archive": "frozen_development_oof",
+    "alpha": 0.1,
+    "max_forecast_dates": 24,
+    "min_forecast_dates": 12,
+    "min_age_bucket_rows": 200,
+    "min_age_bucket_forecast_dates": 6,
+    "local_weight": 0.5
+  },
+  "portfolio": {
+    "cost_bps": 20,
+    "tranche_slots": 3,
+    "execution_lag_sessions": 1
+  },
+  "attempt_marker": "artifacts/final/attempt.json",
+  "development_evidence_sha256": {
+    "configs/full.yaml": "12bddb88cc38d4a6f46759a623d0f78f678e11ceed30f517b93590a453483d4c",
+    "configs/pilot.yaml": "3a5dc2aed62f2ceaf29a4fc31a342d8a3ddd0c9ca721a257a56b5c199cb55d7d",
+    "artifacts/metrics/benchmark_summary_full.csv": "7dbb094ae934f8782f3601704e5ee94c5d04d97a79204c4165e579ac029211e4",
+    "artifacts/metrics/feature_selection_full.json": "6a2c798317be1a47daa883d5537e89f79cf3316e9a98efbaa851d6f543efd035",
+    "artifacts/metrics/conformal_recalibration_dev_full.json": "cd68deda1329514936ac0d314906afbe0a8852672fa08645e966f941a2409e0b",
+    "artifacts/metrics/publication_dev_full.json": "1578b5fb87891e0a268b9223d309d9a12dbee38a03469bf5a41b7527e8ee1262"
+  }
+}

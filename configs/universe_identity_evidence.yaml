@@ -1,0 +1,14 @@
+# Reviewed exceptions for the initial 300 securities in the 2011 SPY snapshot.
+# Each value is a contemporaneous filing path in the official 2011 Q4 master index.
+"Eli Lilly & Co.": edgar/data/59478/0001193125-11-338266.txt
+"E. I. du Pont de Nemours & Co.": edgar/data/30554/0000030554-11-000010.txt
+"H.J. Heinz Co.": edgar/data/46640/0000046640-11-000004.txt
+"Carnival Corp.": edgar/data/815097/0001193125-11-346533.txt
+"The Mosaic Co.": edgar/data/1285785/0001193125-11-320049.txt
+"Discover Financial Services": edgar/data/1393612/0001193125-11-344164.txt
+"T. Rowe Price Group, Inc.": edgar/data/1113169/0001193125-11-280312.txt
+"The Charles Schwab Corp.": edgar/data/316709/0001193125-11-299704.txt
+"W.W. Grainger, Inc.": edgar/data/277135/0000277135-11-000056.txt
+"The JM Smucker Co.": edgar/data/91419/0001193125-11-336718.txt
+# This 8-K records the original Fortune Brands issuer's name change to Beam.
+"Fortune Brands, Inc.(a)": edgar/data/789073/0001193125-11-266911.txt

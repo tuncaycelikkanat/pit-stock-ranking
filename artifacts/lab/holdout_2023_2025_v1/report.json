@@ -1,0 +1,296 @@
+{
+  "protocol": "lab_holdout_2023_2025_v1",
+  "executed_at_utc": "2026-12-19T15:01:57.862474+00:00",
+  "prior_pilot_exposure_note": "See docs/05_FINAL_EVALUATION_PROTOCOL.md for prior Ridge smoke-test exposure on 2023-2025.",
+  "predictions_sha256": "f9b563bd5bbcc01a0df756e3781731913c8809fe545e464ee2f242be06033bb8",
+  "train_rows": 37539,
+  "train_last_forecast": "2022-09-08",
+  "train_last_target": "2022-12-07",
+  "gap_business_days": 87,
+  "test_rows": 9603,
+  "test_dates": 33,
+  "always_up_acc": 0.5860668541080912,
+  "results": [
+    {
+      "name": "CHAMPION: Blend 70% T+M + 30% F+M",
+      "mean_rank_ic": 0.027298138557019777,
+      "icir": 0.17565880221955477,
+      "ci95_lo": -0.03137671793636761,
+      "ci95_hi": 0.09429667851493617,
+      "date_demeaned_r2": -0.0009931260586932833,
+      "dir_acc": 0.5363948766010622,
+      "ls_net_ret_pct": 1.2522699451506192,
+      "ls_sharpe": 0.06626085830459234,
+      "ls_max_dd_pct": -10.9898478212747,
+      "ic_2023": -0.03657245307582052,
+      "ic_2024": 0.016362266190728954,
+      "ic_2025": 0.12704009055586127
+    },
+    {
+      "name": "Expert 1: T+M (XGB MSE)",
+      "mean_rank_ic": 0.037606176351077915,
+      "icir": 0.2270258857619389,
+      "ci95_lo": -0.02239097413610515,
+      "ci95_hi": 0.10904788652615102,
+      "date_demeaned_r2": -0.01179383458206651,
+      "dir_acc": 0.49651150682078515,
+      "ls_net_ret_pct": 6.328556799130247,
+      "ls_sharpe": 0.2678261753061204,
+      "ls_max_dd_pct": -8.23631561136412,
+      "ic_2023": -0.0517695443077516,
+      "ic_2024": 0.0432112105660987,
+      "ic_2025": 0.1493004249428229
+    },
+    {
+      "name": "Expert 2: F+M (XGB MSE)",
+      "mean_rank_ic": -0.00026655046082746213,
+      "icir": -0.0034839297995760783,
+      "ci95_lo": -0.03427261895538878,
+      "ci95_hi": 0.03359753183948368,
+      "date_demeaned_r2": -0.01027884051909056,
+      "dir_acc": 0.4895345204623555,
+      "ls_net_ret_pct": -7.020746128140898,
+      "ls_sharpe": -0.7182287891394068,
+      "ls_max_dd_pct": -9.335342798797985,
+      "ic_2023": 0.004263622303085083,
+      "ic_2024": -0.028828006546762878,
+      "ic_2025": 0.03177516063520304
+    },
+    {
+      "name": "Runner-up: 50% T+M(MSE)+50% T+M(Rank)",
+      "mean_rank_ic": 0.04831680319232832,
+      "icir": 0.32935158318191143,
+      "ci95_lo": -0.010174866122252234,
+      "ci95_hi": 0.11834751088331993,
+      "date_demeaned_r2": 0.003966280650304466,
+      "dir_acc": 0.4928668124544413,
+      "ls_net_ret_pct": 12.85058914617412,
+      "ls_sharpe": 0.49022783760814925,
+      "ls_max_dd_pct": -5.507363042322721,
+      "ic_2023": -0.014169581566361465,
+      "ic_2024": 0.02390290779172884,
+      "ic_2025": 0.164183843404714
+    },
+    {
+      "name": "Baseline: Valuation (EP/BP/SP/FCFP)",
+      "mean_rank_ic": -0.012195955532908719,
+      "icir": -0.10817731427830062,
+      "ci95_lo": -0.061474759821306436,
+      "ci95_hi": 0.031163953768580523,
+      "date_demeaned_r2": -0.017439492617933983,
+      "dir_acc": 0.4095595126522962,
+      "ls_net_ret_pct": -1.1815964767173837,
+      "ls_sharpe": -0.10409465214411004,
+      "ls_max_dd_pct": -3.4695098297416904,
+      "ic_2023": -0.030656670676101005,
+      "ic_2024": 0.009976308625802906,
+      "ic_2025": -0.017144687553601164
+    },
+    {
+      "name": "Baseline: Momentum (63d)",
+      "mean_rank_ic": -0.029943420786814234,
+      "icir": -0.19618784041890622,
+      "ci95_lo": -0.07219950086452967,
+      "ci95_hi": 0.010930683860160004,
+      "date_demeaned_r2": -0.984434862261115,
+      "dir_acc": 0.48818077684057065,
+      "ls_net_ret_pct": -8.979340170627136,
+      "ls_sharpe": -0.3495971871642344,
+      "ls_max_dd_pct": -16.187825358147702,
+      "ic_2023": -0.042356549094468454,
+      "ic_2024": -0.028953472705816285,
+      "ic_2025": -0.014712513817939208
+    }
+  ],
+  "year_snapshots_champion": [
+    {
+      "year": 2023,
+      "forecast_date": "2023-12-08",
+      "target_date": "2024-03-12",
+      "market_avg_pct": 10.434087784393776,
+      "top5_avg_pct": 7.662018344810494,
+      "bot5_avg_pct": 11.26665779103838,
+      "ls_spread_pct": -3.6046394462278863,
+      "top5": [
+        {
+          "ticker": "CHRW",
+          "realized_ret_pct": -9.697372414473094,
+          "excess_ret_pct": -20.13146019886687
+        },
+        {
+          "ticker": "TER",
+          "realized_ret_pct": 17.377797328909672,
+          "excess_ret_pct": 6.943709544515896
+        },
+        {
+          "ticker": "CAH",
+          "realized_ret_pct": 8.771443440292636,
+          "excess_ret_pct": -1.6626443441011407
+        },
+        {
+          "ticker": "AIG",
+          "realized_ret_pct": 16.435662202908773,
+          "excess_ret_pct": 6.001574418514997
+        },
+        {
+          "ticker": "HPQ",
+          "realized_ret_pct": 5.422561166414486,
+          "excess_ret_pct": -5.011526617979291
+        }
+      ],
+      "bot5": [
+        {
+          "ticker": "FHN",
+          "realized_ret_pct": 9.393427149643575,
+          "excess_ret_pct": -1.0406606347502017
+        },
+        {
+          "ticker": "HOG",
+          "realized_ret_pct": 25.364343278160483,
+          "excess_ret_pct": 14.930255493766706
+        },
+        {
+          "ticker": "M",
+          "realized_ret_pct": 20.97556370616873,
+          "excess_ret_pct": 10.541475921774955
+        },
+        {
+          "ticker": "VFC",
+          "realized_ret_pct": -13.629352679800489,
+          "excess_ret_pct": -24.063440464194265
+        },
+        {
+          "ticker": "EL",
+          "realized_ret_pct": 14.229307501019605,
+          "excess_ret_pct": 3.7952197166258284
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "forecast_date": "2024-12-10",
+      "target_date": "2025-03-14",
+      "market_avg_pct": -5.2062817216196295,
+      "top5_avg_pct": 3.447004685528276,
+      "bot5_avg_pct": -19.247392721512966,
+      "ls_spread_pct": 22.694397407041244,
+      "top5": [
+        {
+          "ticker": "JBL",
+          "realized_ret_pct": 2.4437693529141713,
+          "excess_ret_pct": 7.650051074533801
+        },
+        {
+          "ticker": "HAS",
+          "realized_ret_pct": -7.527851553960252,
+          "excess_ret_pct": -2.3215698323406224
+        },
+        {
+          "ticker": "CAH",
+          "realized_ret_pct": 6.751353823958683,
+          "excess_ret_pct": 11.957635545578313
+        },
+        {
+          "ticker": "PBI",
+          "realized_ret_pct": 20.67732512520206,
+          "excess_ret_pct": 25.88360684682169
+        },
+        {
+          "ticker": "FAST",
+          "realized_ret_pct": -5.109573320473282,
+          "excess_ret_pct": 0.09670840114634771
+        }
+      ],
+      "bot5": [
+        {
+          "ticker": "XRAY",
+          "realized_ret_pct": -19.738966646059154,
+          "excess_ret_pct": -14.532684924439526
+        },
+        {
+          "ticker": "BA",
+          "realized_ret_pct": -1.3954957097791487,
+          "excess_ret_pct": 3.810786011840481
+        },
+        {
+          "ticker": "KSS",
+          "realized_ret_pct": -45.244562553321074,
+          "excess_ret_pct": -40.03828083170144
+        },
+        {
+          "ticker": "EL",
+          "realized_ret_pct": -19.059573747077017,
+          "excess_ret_pct": -13.853292025457389
+        },
+        {
+          "ticker": "BIIB",
+          "realized_ret_pct": -10.798364951328443,
+          "excess_ret_pct": -5.592083229708813
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "forecast_date": "2025-09-15",
+      "target_date": "2025-12-12",
+      "market_avg_pct": 5.072427609710655,
+      "top5_avg_pct": 23.502565150598276,
+      "bot5_avg_pct": -4.3805968010564005,
+      "ls_spread_pct": 27.883161951654678,
+      "top5": [
+        {
+          "ticker": "KSS",
+          "realized_ret_pct": 45.76274377832921,
+          "excess_ret_pct": 40.69031616861855
+        },
+        {
+          "ticker": "WHR",
+          "realized_ret_pct": -12.545781158942148,
+          "excess_ret_pct": -17.618208768652803
+        },
+        {
+          "ticker": "CAH",
+          "realized_ret_pct": 32.31336163270611,
+          "excess_ret_pct": 27.240934022995457
+        },
+        {
+          "ticker": "CNX",
+          "realized_ret_pct": 27.958782500304523,
+          "excess_ret_pct": 22.886354890593868
+        },
+        {
+          "ticker": "NEM",
+          "realized_ret_pct": 24.02371900059368,
+          "excess_ret_pct": 18.951291390883025
+        }
+      ],
+      "bot5": [
+        {
+          "ticker": "XRAY",
+          "realized_ret_pct": -13.429734866225662,
+          "excess_ret_pct": -18.502162475936316
+        },
+        {
+          "ticker": "NBR",
+          "realized_ret_pct": 31.480149389239863,
+          "excess_ret_pct": 26.407721779529208
+        },
+        {
+          "ticker": "HP",
+          "realized_ret_pct": 41.935580534257696,
+          "excess_ret_pct": 36.86315292454704
+        },
+        {
+          "ticker": "BAX",
+          "realized_ret_pct": -19.49524642834508,
+          "excess_ret_pct": -24.567674038055735
+        },
+        {
+          "ticker": "FMC",
+          "realized_ret_pct": -62.39373263420881,
+          "excess_ret_pct": -67.46616024391946
+        }
+      ]
+    }
+  ]
+}
