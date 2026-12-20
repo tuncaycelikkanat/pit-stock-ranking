@@ -1,0 +1,27 @@
+{
+  "ek_id": "forward_2027_v1_ekC",
+  "parent_manifest": "configs/forward_2027_v1.json",
+  "prior_ek": "configs/forward_2027_v1_ekB.json",
+  "frozen_at_utc": "2026-12-20T14:00:00Z",
+  "status": "frozen_awaiting_2027_forward_dates",
+  "roles": {
+    "primary_arm": "Base 1.00 (dollar-neutral 12-1 Momentum: +0.5 top 20%, -0.5 bottom 20%, 20 bps real turnover)",
+    "risk_reduction_variant": "Fix 1 (dynamic beta-neutral short, clipped [0.5, 1.5])"
+  },
+  "honest_audit_notes": {
+    "dynamic_beta_contribution": "Dinamik katkı ayırt edilemedi: Fix 1 - Base 0.86 = +5.1 bps/dilim, %90 GA [-25.2, +34.4] bps.",
+    "fama_french_alpha_base_100": {
+      "report_path": "artifacts/lab/ff_alpha_check_report.json",
+      "capm_alpha_ann_pct": 3.73,
+      "capm_nw_t_lag4": 2.29,
+      "capm_nw_t_lag8": 2.35,
+      "ff3_alpha_ann_pct": 1.83,
+      "ff3_nw_t_lag4": 1.13,
+      "ff5_alpha_ann_pct": 2.01,
+      "ff5_nw_t_lag4": 1.23,
+      "ff5_plus_mom_alpha_ann_pct": 0.0,
+      "ff5_plus_mom_r2": 0.667
+    },
+    "conclusion": "Base 1.00, FF5+UMD regresyonunda tam %0.00/y alfa verir; yani elde edilen getiri gizli bir ML alfası değil, bilinen klasik momentum (+SMB/HML) faktör maruziyetidir."
+  }
+}
