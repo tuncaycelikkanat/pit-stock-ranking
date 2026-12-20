@@ -37,3 +37,4 @@
 {"trial": 37, "timestamp_utc": "2026-12-20T12:49:52.741700+00:00", "step": "data_consistency_audit_v3_ekA", "new_configs": 0, "notes": "Zero new configs. Consistency audit of quotes_2026 vs prices_full and Arm 1 2026 inputs."}
 {"trial": 38, "timestamp_utc": "2026-12-20T12:55:46.267109+00:00", "step": "pead_event_study_and_2012_2016_diag", "new_configs": 0, "notes": "Diagnostic only: 20,831 Item 2.02 event study + clean 2012-2016 untrained signal check. No model training or tuning."}
 {"trial": 39, "timestamp_utc": "2026-12-20T13:10:25.956582+00:00", "step": "beat_leader_v1_tournament", "new_configs": 4, "notes": "4 low-DOF candidates vs 12-1 Momentum on 102 dates (2017-2025) + clean 2012-2016 check for Idio Mom."}
+{"trial": 40, "timestamp_utc": "2026-12-20T13:21:20.957893+00:00", "step": "close_beat_leader_and_freeze_2027", "new_configs": 0, "notes": "Reported Cand 1 raw IC + 20bps L/S incl 2026 ek rapor; froze configs/forward_2027_v1.json. Tournament closed."}

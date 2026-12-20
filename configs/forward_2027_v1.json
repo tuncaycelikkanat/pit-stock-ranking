@@ -1,0 +1,49 @@
+{
+  "protocol_id": "forward_2027_v1",
+  "status": "frozen_awaiting_2027_forward_dates",
+  "frozen_at_utc": "2026-12-20T13:22:00Z",
+  "selection_disclosure": {
+    "selection_type": "post_hoc_exploratory_candidates",
+    "note": "Cand 1 (Idio Mom 12-1/vol) ve Cand 2 (50% 12-1 Mom + 50% GRU 60g+F+M), 2012-2025 deney sonuçları görüldükten sonra 2027 gerçek ileri testi için seçilmiştir. Mevcut verilerde liderden istatistiksel olarak ayırt edilmemişlerdir.",
+    "tournament_closed": true,
+    "no_further_tuning_before_2027_scoring": true
+  },
+  "calendar": {
+    "grid": "XNYS 21-session forecast grid continuing from 2012",
+    "horizon_sessions": 63,
+    "embargo_business_days": 84,
+    "first_expected_2027_forecast": "2027-01-15",
+    "first_expected_2027_maturity": "2027-04-19"
+  },
+  "frozen_candidates": [
+    {
+      "id": "ref_leader_mom_12_1",
+      "description": "12-1 Momentum: log(p[t-22]/p[t-253]) strictly <= t-1"
+    },
+    {
+      "id": "cand1_idio_mom_12_1_vol",
+      "description": "Market-beta residualized 12-1 return (126d rolling beta vs equal-weight universe) divided by 126d residual volatility, strictly <= t-1"
+    },
+    {
+      "id": "cand2_blend_50mom_50gru",
+      "description": "0.5 * z(12-1 Momentum) + 0.5 * z(GRU 60g+F+M date_rank, 5 seeds: 42,102,202,302,402)",
+      "gru_spec": {
+        "seq_len_daily": 60,
+        "seq_channels": ["daily_log_ret*20", "cum_rel_log_price*5", "rolling_vol_10d*30"],
+        "context_blocks": ["fundamental", "macro"],
+        "hidden_size": 24,
+        "epochs": 8,
+        "batch_size": 512,
+        "lr": 0.0015,
+        "loss": "HuberLoss(delta=0.2)",
+        "target_mode": "date_rank"
+      }
+    }
+  ],
+  "primary_metrics": [
+    "beta/vol/sector-neutralized daily Spearman Rank IC",
+    "raw daily Spearman Rank IC",
+    "20 bps net L/S (top/bottom 20%, 3 overlapping tranches, 63d hold, 21d rebalance)"
+  ],
+  "decision_rule": "Evaluate paired difference (cand - ref_leader_mom_12_1) with 90% circular date-block bootstrap CI (block=3, 5000 draws). If CI contains zero, result is 'kanıtlanmadı'. No re-tuning or post-hoc candidate additions."
+}
