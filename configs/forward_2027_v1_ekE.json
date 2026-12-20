@@ -1,0 +1,57 @@
+{
+  "manifest_id": "forward_2027_v1_ekE",
+  "created_at_utc": "2026-12-20T18:31:00Z",
+  "parent_manifest": "configs/forward_2027_v1.json",
+  "status": "frozen_pre_2027_exploratory_addendum",
+  "selection_label": "post_hoc_relative_to_2012_2025_pre_2027_forward",
+  "description": "Addendum adding B0-B3 fixed-weight late rank fusion candidates (B1 factor composite and B3 LGB+GRU+factor hybrid) for 2027+ forward evaluation without modifying v1/ekB/ekC/ekD.",
+  "source_report": {
+    "path": "artifacts/lab/b0_b3_ablation_report.json",
+    "sha256": "0949433b18b759bc8714d51d6e10a05ceb01307ca9d1e57042f4d7eeb0bac224",
+    "b3_minus_b2_2017_25_neutral_ic": 0.0121,
+    "b3_minus_b2_2017_25_ci90": [0.0007, 0.0233],
+    "b3_minus_b2_note": "Primary test positive (CI lower bound barely > 0, +0.0007). B2 dropped neutral IC below B1; B3 recovered most of it (0.0367 vs B1 0.0408) while improving raw net return (+53.56% vs +30.45%, 20 bps real TO) and reducing turnover (30.6% vs 39.6%)."
+  },
+  "protocol": {
+    "universe": "291 frozen S&P 500 CIKs (surviving cohort; survivorship bias documented)",
+    "horizon_sessions": 63,
+    "rebalance_grid_sessions": 21,
+    "embargo_business_days": 84,
+    "score_normalization": "q(k) = 2 * PctRank_t(s_k) - 1 in [-1, +1]; NaN filled to 0.0",
+    "cost_model": "real one-way turnover: 2.0 * tv * 20 bps / 10000",
+    "primary_metric": "date-level beta/vol/sector-neutral Spearman Rank IC",
+    "secondary_metrics": [
+      "raw_rank_ic",
+      "cum_net_20bps_pct",
+      "sharpe",
+      "max_dd_pct",
+      "avg_to_pct",
+      "ff5_mom_alpha_ann_pct_nw_lag4_lag8"
+    ],
+    "seeds": [42, 43, 44, 45, 46]
+  },
+  "arms": {
+    "B0": {
+      "label": "12-1 Momentum benchmark",
+      "formula": "q(sig_mom_12_1)"
+    },
+    "B1": {
+      "label": "Factor composite (zero-ML)",
+      "formula": "(q(sig_mom_12_1) + q(sig_overnight_mom) + q(sig_qmj)) / 3.0"
+    },
+    "B2": {
+      "label": "Factor + LGB control",
+      "formula": "0.5 * B1 + 0.5 * q(LGB_T_M_Alpha_5seed)"
+    },
+    "B3": {
+      "label": "Factor + LGB + GRU hybrid",
+      "formula": "0.5 * B1 + 0.25 * q(LGB_T_M_Alpha_5seed) + 0.25 * q(GRU_60d_FM_5seed)"
+    }
+  },
+  "forward_2027_decision_rule": "Evaluate paired neutral IC diffs (B3-B2, B3-B1, B1-B0) with 90% block-bootstrap CI and real-TO 20 bps L/S. If CI includes 0, report as 'kanitlanmadi'. No mid-year retuning, reweighting, or arm swapping.",
+  "caveats": [
+    "2017-2025 history was viewed multiple times (cumulative trials.jsonl entries); historical results are exploratory only.",
+    "Clean QMJ is a 5-ratio quality/safety composite, not a full replication of Asness-Frazzini-Pedersen QMJ.",
+    "2027+ forward evaluation requires live-updated OHLCV, fundamentals, macro vintages, and news per docs/11_SHADOW_2027_PROTOCOL.md."
+  ]
+}
