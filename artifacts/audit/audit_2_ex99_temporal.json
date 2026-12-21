@@ -1,0 +1,66 @@
+{
+  "executed_at_utc": "2026-12-21T08:32:17.234165+00:00",
+  "elapsed_sec": 612.7,
+  "boundary_tests": {
+    "edt_1559_same_day": true,
+    "edt_1600_next_day": true,
+    "edt_1601_next_day": true,
+    "est_1559_same_day": true,
+    "est_1601_next_day": true,
+    "weekend_sat_to_mon": true,
+    "holiday_mlk_to_tue": true,
+    "half_day_black_friday_14et_mapped_to": "2024-11-29"
+  },
+  "sample_funnel": {
+    "raw_rows": 17628,
+    "status_counts": {
+      "ok": 17606,
+      "too_short": 16,
+      "index_fail": 4,
+      "doc_fail": 2
+    },
+    "status_ok": 17606,
+    "mapped_291_ciks": 17606,
+    "align_fail": 0,
+    "aligned_total": 17606,
+    "pre_2015_warmup": 3933,
+    "oos_2015_2025_total": 13673,
+    "oos_valid_car_m1_p1": 13673,
+    "oos_valid_car_p2_p21": 13648
+  },
+  "duplicates": {
+    "accession_number_dups": 0,
+    "cik_doc_name_dups": 1528,
+    "text_sha256_dups_in_ok": 9
+  },
+  "lineage_label_end_violations": 0,
+  "masking_controls": {
+    "original_text": {
+      "n": 13648,
+      "imm_car_m1_p1_sp": 0.059757956991365706,
+      "imm_p": 2.8121201465845737e-12,
+      "drift_car_p2_p21_sp": 0.01853884277699429,
+      "drift_p": 0.030327876328196095,
+      "drift_q4_q1_pct": 0.6780315357634688,
+      "drift_t": 2.517947219704055
+    },
+    "masked_entity_text": {
+      "n": 13648,
+      "imm_car_m1_p1_sp": 0.05727888970342515,
+      "imm_p": 2.1351208083440838e-11,
+      "drift_car_p2_p21_sp": 0.018023525741796102,
+      "drift_p": 0.03524169184609462,
+      "drift_q4_q1_pct": 0.6620005084077283,
+      "drift_t": 2.4491304484557017
+    },
+    "ticker_identity_only": {
+      "n": 13648,
+      "imm_car_m1_p1_sp": 0.014474410494557992,
+      "imm_p": 0.09085557816210557,
+      "drift_car_p2_p21_sp": 0.011153606215189654,
+      "drift_p": 0.19259614270406922,
+      "drift_q4_q1_pct": 0.15495152005117627,
+      "drift_t": 0.5338422793066767
+    }
+  }
+}

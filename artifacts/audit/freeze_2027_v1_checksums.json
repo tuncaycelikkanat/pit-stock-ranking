@@ -1,0 +1,19 @@
+{
+  "tag": "research-freeze-2027-v1",
+  "half_day_filing_0000320187_18_000065_effective_session": "2018-07-05",
+  "sha256": {
+    "configs/deney2_2026_v3.json": "ce3ce5547869b3e8c65e42d9ce805789253308d1530fd6df4a35dce6637cc3ea",
+    "configs/deney2_2026_v3_ekA.json": "02a8bf1a7898db1be4bc725350df1e12e4963bb8fee02e210140d5f8f530f605",
+    "configs/forward_2027_v1.json": "bd54c5c0748d7d4bb748401d3c78b99c2b045192c24e77c3a01c7984ad5123a5",
+    "configs/forward_2027_v1_ekB.json": "ad6eb773470be3d33ad6cc668dbbfb972870bb7066a63e6de5a6f2c7856f5b15",
+    "configs/forward_2027_v1_ekC.json": "12f67f3d544dda9c75e328cd1c9e00ce6b05f01ba1dd31f004f5c9db171f9dae",
+    "configs/forward_2027_v1_ekD.json": "bf8b99f7ebdf343edb34228d272c221a5045df658e17a146a741e44ccd26ed03",
+    "configs/forward_2027_v1_ekE.json": "741ab9860f6aed76da6d90009879b5e720b46212658392295b9512de95069128",
+    "configs/forward_2027_v1_ekF.json": "261c0435e8a40be8ea345043c56da742d162b4d85fb6ac51e9cf47281f380bd8",
+    "artifacts/audit/remediation_manifest_v1.json": "532fc04014bef83d2ccecf2b26703055cfad4310b99b04aa4cd214dda6726ad1",
+    "artifacts/audit/canonical_eval_all7.json": "3409a463f7686de32b3eafb1c724ba92f6d2fc2126cd928f4d60e625343d5061",
+    "src/audit/canonical_pnl.py": "64afbd304bd8bd762ede6c20aefa63576f2eced427c290ece3f771550e73db5d",
+    "src/audit/sec_calendar.py": "280db90c8c3bd678c60d79df25dc9cd52100e491566bc5fa5eba8d9323ad2922",
+    "src/audit/canonical_eval_all7.py": "e1c0a7113cdc9e906414e5161ba045924283d10bdf458d9d7267996c30d12df0"
+  }
+}

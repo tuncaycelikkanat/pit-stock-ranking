@@ -1,0 +1,51 @@
+{
+  "manifest_id": "forward_2027_v1_ekF",
+  "created_at_utc": "2026-12-21T07:45:00Z",
+  "parent_manifest": "configs/forward_2027_v1_ekE.json",
+  "status": "frozen_pre_2027_exploratory_addendum",
+  "selection_label": "post_hoc_relative_to_2012_2025_pre_2027_forward",
+  "description": "Addendum adding strict PIT Channel A SEC 8-K Exhibit 99.1 TF-IDF+Ridge surprise residual (causal train-fit CAR[-1,+1] orthogonalization) combined with B1 for 2027+ forward evaluation without modifying v1/ekB/ekC/ekD/ekE.",
+  "source_reports": {
+    "torture_test": "artifacts/lab/exhibit99_torture_test_report.json",
+    "causal_portfolio": {
+      "path": "artifacts/lab/exhibit99_causal_portfolio_report.json",
+      "sha256": "a3058076874a58a08e5233b1fd10e3aca2780c2781dc6515ba10f6fa48511801"
+    }
+  },
+  "historical_evidence_summary": {
+    "event_study_2015_2025_n": 13673,
+    "neutral_car_p2_p21_sp": 0.0304,
+    "placebo_20draw_k_ge_real": 0,
+    "placebo_20draw_p_empirical": 0.0476,
+    "causal_ortho_p2_p21_q4_q1_gross_pct": 0.778,
+    "causal_ortho_p2_p21_t_stat": 2.75,
+    "portfolio_2017_2025_b1_neutral_ic": 0.0349,
+    "portfolio_2017_2025_b1_ex99_ortho_neutral_ic": 0.0430,
+    "paired_delta_neutral_ic": 0.0080,
+    "paired_ci90": [0.0011, 0.0154],
+    "portfolio_b1_ex99_ortho_net20_pct": 28.95,
+    "portfolio_b1_ex99_ortho_sharpe": 0.51,
+    "portfolio_b1_ex99_ortho_mdd_pct": -8.52,
+    "portfolio_b1_ex99_ortho_ff5m_alpha_pct": 1.80,
+    "portfolio_b1_ex99_ortho_ff5m_nw_t_lag4": 1.06
+  },
+  "arms": {
+    "B1": " (q(sig_mom_12_1) + q(sig_overnight_mom) + q(sig_qmj)) / 3.0",
+    "Ex99_ortho": "TF-IDF(5000 unigrams, sublinear, stop_words=english, fit strictly on train <= Y-1 minus 84 bdays) + Ridge(alpha=15.0) trained on CAR[-1,+1], causally orthogonalized against train-fit slope on realized CAR[-1,+1], joined at ev_date + 2 bdays (max stale 95 calendar days).",
+    "B1_Ex99_ortho": "0.75 * B1 + 0.25 * q(Ex99_ortho)"
+  },
+  "protocol": {
+    "universe": "291 frozen S&P 500 CIKs (surviving cohort; survivorship bias documented)",
+    "horizon_sessions": 63,
+    "rebalance_grid_sessions": 21,
+    "embargo_business_days": 84,
+    "cost_model": "real one-way turnover: 2.0 * tv * 20 bps / 10000",
+    "zero_llm_lookahead": true
+  },
+  "forward_2027_decision_rule": "Compare paired neutral IC (B1_Ex99_ortho - B1) and real-TO 20 bps L/S in 2027+. If 90% block-bootstrap CI includes 0, label 'kanitlanmadi'. No mid-year retuning.",
+  "caveats": [
+    "FF5+UMD alpha t=+1.06 is not individually significant.",
+    "2017-2025 history was viewed multiple times across trials.jsonl; historical results remain exploratory only.",
+    "Surviving 291-issuer cohort still carries survivorship bias."
+  ]
+}
