@@ -1,19 +1,19 @@
-"""Canonical Daily Mark-to-Market Overlapping-Tranche Portfolio P&L Engine.
+"""Canonical Daily Mark-to-Market Portfolio P&L Engine.
 
-Replaces the deprecated `arr / 3` tranche-approximation simulator.
-Supports both:
-  - netted=True  (DEFAULT canonical standard: merges active overlapping tranches
-                  into a single aggregate book per day, netting simultaneous
-                  buy/sell trades on the same ticker before charging cost)
-  - netted=False (conservative upper-bound cost: charges every tranche entry
-                  and exit independently without cross-tranche netting)
+Think of this as the honest accountant of our project.
+Earlier, we used a quick shortcut (`return / 3`) that quietly smoothed out
+daily drops and undercharged trading fees — kind of like checking your bank
+account only once every three months and pretending the scary days didn't happen.
 
-Strictly causal: on rebalance date t close, weights are formed from scores <= t
-and earn realized returns starting t+1 close (no look-ahead).
-Tracks daily drifting weights, missing/NaN prices (zero return, weight held),
-final liquidation cost at the end of the simulation, gross/net exposure,
-total traded notional, total transaction cost, CAGR, daily annualized Sharpe
-(sqrt(252)), and daily mark-to-market MaxDD.
+This engine tracks EVERY single trading day properly:
+  - Keeps 3 overlapping "buckets" (tranches), each held for 63 trading days.
+  - Lets stock weights drift naturally when prices move (winners grow, losers shrink).
+  - Supports `netted=True` (default): if Bucket A sells Apple while Bucket B buys
+    Apple on the exact same close, we cancel those out instead of paying a broker
+    twice for doing nothing!
+  - Supports `netted=False`: the ultra-paranoid upper bound where every bucket
+    pays its own entry and exit fee separately.
+  - Strictly causal: signals formed at day `t` close only earn returns starting `t+1`.
 """
 
 from __future__ import annotations
@@ -27,12 +27,14 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class CanonicalPnLResult:
-    daily_gross: pd.Series
-    daily_net: pd.Series
-    daily_cost: pd.Series
-    daily_gross_exp: pd.Series
-    daily_net_exp: pd.Series
-    summary: dict[str, Any]
+    """Everything the accountant hands back after closing the books."""
+
+    daily_gross: pd.Series      # Returns before paying the broker
+    daily_net: pd.Series        # Returns after paying the broker (the real number!)
+    daily_cost: pd.Series       # Fees paid on each day
+    daily_gross_exp: pd.Series  # Total dollars working (|long| + |short|)
+    daily_net_exp: pd.Series    # Tilt toward market (long + short; ~0 means balanced)
+    summary: dict[str, Any]     # Neat scorecard dictionary
 
 
 def run_canonical_daily_pnl(
@@ -46,28 +48,28 @@ def run_canonical_daily_pnl(
     netted: bool = True,
     liquidate_at_end: bool = True,
 ) -> CanonicalPnLResult:
-    """Simulate overlapping equal-weight long/short tranches with daily MTM P&L."""
+    """Run a realistic daily long/short backtest with overlapping tranches."""
+    # Empty table? Nothing to trade — pack up and go home early.
     if signals_df.empty:
         empty = pd.Series(dtype="float64")
         return CanonicalPnLResult(empty, empty, empty, empty, empty, {"n_daily_sessions": 0})
 
+    # Map calendar dates to fast integer indices (so we don't wrestle with Timestamps in the loop).
     rebal_dates = sorted(pd.Timestamp(d).normalize() for d in signals_df["date"].unique())
     cal = list(pd.to_datetime(daily_simple_ret.index).normalize())
     d2i = {d: i for i, d in enumerate(cal)}
+
     start_dt = rebal_dates[0]
-    if start_dt not in d2i:
-        pos = int(np.searchsorted(cal, start_dt))
-        start_idx = pos
-    else:
-        start_idx = d2i[start_dt]
+    start_idx = d2i[start_dt] if start_dt in d2i else int(np.searchsorted(cal, start_dt))
     last_rebal_idx = d2i.get(rebal_dates[-1], len(cal) - 1)
     end_idx = min(len(cal) - 1, last_rebal_idx + hold_sessions)
 
+    # Pre-group signals by date so each rebalance day is a quick O(1) lookup.
     rebal_map = {pd.Timestamp(d).normalize(): grp for d, grp in signals_df.groupby("date")}
-    scale = 1.0 / float(max(1, n_tranches))
-    cost_rate = float(cost_bps) / 10000.0
+    scale = 1.0 / float(max(1, n_tranches))  # Each bucket gets an equal slice of capital (e.g., 1/3).
+    cost_rate = float(cost_bps) / 10000.0    # 20 bps = 0.0020 (0.20% per dollar traded).
 
-    # Active tranches: list of {"exit_idx": int, "weights": dict[str, float]}
+    # Our live buckets: each remembers when it expires and which stocks it holds.
     active: list[dict[str, Any]] = []
     agg_prev: dict[str, float] = {}
 
@@ -84,7 +86,8 @@ def run_canonical_daily_pnl(
     for idx in range(start_idx, end_idx + 1):
         dt = cal[idx]
 
-        # 1. Realize today's return on existing active tranches (drifting weights)
+        # Step 1: Today's market move!
+        # Update every stock inside every active bucket and let weights drift naturally.
         r_day = 0.0
         agg_after_drift: dict[str, float] = {}
         if active:
@@ -93,21 +96,19 @@ def run_canonical_daily_pnl(
                 new_w: dict[str, float] = {}
                 for c, w in tr["weights"].items():
                     rv = ret_row.get(c, 0.0)
-                    if rv is None or not np.isfinite(rv):
-                        rv = 0.0
-                    else:
-                        rv = float(rv)
+                    # Missing price? Treat return as 0% and hold weight steady (no NaN bombs!).
+                    rv = 0.0 if (rv is None or not np.isfinite(rv)) else float(rv)
                     r_day += scale * w * rv
                     w_d = w * (1.0 + rv)
                     new_w[c] = w_d
                     agg_after_drift[c] = agg_after_drift.get(c, 0.0) + scale * w_d
                 tr["weights"] = new_w
 
-        # Exposure measured on capital deployed BEFORE today's close trades
+        # Record how much risk we carried during the day (before closing-bell trades).
         gexp_out.append(float(sum(abs(v) for v in agg_after_drift.values())))
         nexp_out.append(float(sum(agg_after_drift.values())))
 
-        # 2. Exit maturing tranches (or liquidate all on final day)
+        # Step 2: Say goodbye to any bucket whose 63-day lease is up (or close all on the final day).
         is_final_day = liquidate_at_end and (idx == end_idx)
         still_active: list[dict[str, Any]] = []
         unnetted_traded_today = 0.0
@@ -118,7 +119,8 @@ def run_canonical_daily_pnl(
                 still_active.append(tr)
         active = still_active
 
-        # 3. Enter new tranche if dt is a rebalance date (and not final liquidation)
+        # Step 3: On rebalance days, open a fresh bucket:
+        # Buy top 20% (+50% total) and short bottom 20% (-50% total), equal-weighted.
         if (not is_final_day) and (dt in rebal_map):
             day = rebal_map[dt]
             p = day[sig_col].to_numpy(dtype="float64")
@@ -141,16 +143,18 @@ def run_canonical_daily_pnl(
                     active.append({"exit_idx": idx + hold_sessions, "weights": w_new})
                     n_rebal += 1
 
-        # 4. Aggregate book after today's close trades -> compute traded notional & cost
+        # Step 4: Count how many dollars actually changed hands and send the broker a bill.
         agg_new: dict[str, float] = {}
         for tr in active:
             for c, w in tr["weights"].items():
                 agg_new[c] = agg_new.get(c, 0.0) + scale * w
 
         if netted:
+            # Smart book: only trade the *difference* between yesterday-drifted and target weights.
             keys = set(agg_after_drift) | set(agg_new)
             traded_today = float(sum(abs(agg_new.get(k, 0.0) - agg_after_drift.get(k, 0.0)) for k in keys))
         else:
+            # Paranoid mode: pay full entry and exit fees for every bucket separately.
             traded_today = unnetted_traded_today
 
         cost_today = traded_today * cost_rate
@@ -163,6 +167,7 @@ def run_canonical_daily_pnl(
         cost_out.append(cost_today)
         net_out.append(r_day - cost_today)
 
+    # Wrap up time series and calculate the final scorecard.
     g_s = pd.Series(gross_out, index=dates_out, dtype="float64")
     c_s = pd.Series(cost_out, index=dates_out, dtype="float64")
     n_s = pd.Series(net_out, index=dates_out, dtype="float64")
@@ -171,15 +176,20 @@ def run_canonical_daily_pnl(
 
     nav_g = (1.0 + g_s).cumprod()
     nav_n = (1.0 + n_s).cumprod()
-    n_years = max(len(n_s) / 252.0, 1e-6)
+    n_years = max(len(n_s) / 252.0, 1e-6)  # ~252 trading days in a US stock-market year.
+
     cum_g = float(nav_g.iloc[-1] - 1.0) * 100.0
     cum_n = float(nav_n.iloc[-1] - 1.0) * 100.0
     cagr_g = float(nav_g.iloc[-1] ** (1.0 / n_years) - 1.0) * 100.0
     cagr_n = float(nav_n.iloc[-1] ** (1.0 / n_years) - 1.0) * 100.0
+
+    # Sharpe ratio = "return per unit of headache" (annualized with sqrt(252)).
     sd_n = float(n_s.std(ddof=1)) if len(n_s) > 1 else 0.0
     sh_n = float((n_s.mean() / sd_n) * np.sqrt(252.0)) if sd_n > 0 else 0.0
     sd_g = float(g_s.std(ddof=1)) if len(g_s) > 1 else 0.0
     sh_g = float((g_s.mean() / sd_g) * np.sqrt(252.0)) if sd_g > 0 else 0.0
+
+    # Max drawdown = worst peak-to-valley drop along the way (the "ouch" metric).
     mdd_n = float(((nav_n / nav_n.cummax()) - 1.0).min()) * 100.0
 
     summary = {

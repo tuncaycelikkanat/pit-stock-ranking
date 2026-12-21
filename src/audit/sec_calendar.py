@@ -1,13 +1,11 @@
-"""Canonical XNYS SEC Filing Session Alignment (handles real early-close half-days!).
+"""Exact NYSE (XNYS) Clock for SEC Filing Timestamps.
 
-Replaces the fixed 16:00 ET rule in channel_a_pilot._align_event_idx with exact
-exchange_calendars XNYS session close timestamps (UTC), correctly handling:
-  - Regular closes (16:00 ET, both EST and EDT / DST transitions)
-  - Early-close half-days (13:00 ET, e.g., Black Friday, Jul 3, Dec 24)
-  - Weekends and exchange holidays (mapped to next trading session)
-
-Strictly causal: a filing accepted at or after a session's actual close UTC
-timestamp receives effective_session = next trading session.
+Why does this file exist?
+Because the US stock market doesn't *always* close at 4:00 PM ET!
+On half-days like Black Friday or July 3, the bell rings at 1:00 PM ET.
+If a company drops an earnings release at 2:31 PM on July 3, nobody could
+trade on it until July 5 — pretending otherwise would be tiny time travel,
+and our project has a strict zero-time-travel policy.
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ import pandas as pd
 
 @lru_cache(maxsize=1)
 def _xnys_schedule() -> tuple[np.ndarray, np.ndarray]:
-    """Return sorted (session_dates_ns, close_utc_ns) for XNYS 1990-2030."""
+    """Load the official NYSE calendar once and cache it forever (well, 1990-2030)."""
     cal = xcals.get_calendar("XNYS", start="1990-01-01", end="2030-12-31")
     sessions = pd.DatetimeIndex(cal.sessions).tz_localize(None).normalize().as_unit("ns")
     closes_utc = pd.DatetimeIndex(cal.closes).tz_convert("UTC").tz_localize(None).as_unit("ns")
@@ -29,21 +27,23 @@ def _xnys_schedule() -> tuple[np.ndarray, np.ndarray]:
 
 
 def align_sec_effective_session(acc_utc_str: str) -> pd.Timestamp | None:
-    """Return exact effective XNYS trading session date (tz-naive midnight) for a UTC timestamp."""
+    """Return the first NYSE trading day whose real closing bell is AFTER this filing.
+
+    Handles regular 4:00 PM closes, 1:00 PM half-days, holidays, weekends, and
+    daylight-saving-time flips automatically — no hand-rolled clock math needed!
+    """
     if not acc_utc_str or acc_utc_str == "nan":
         return None
     try:
         ts = pd.Timestamp(acc_utc_str)
-        if ts.tzinfo is None:
-            ts = ts.tz_localize("UTC")
-        else:
-            ts = ts.tz_convert("UTC")
+        # Always convert to UTC so summer (EDT) and winter (EST) never fool us.
+        ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
         ts_ns = int(ts.tz_localize(None).as_unit("ns").value)
     except Exception:
         return None
 
     sess_ns, close_ns = _xnys_schedule()
-    # First session whose ACTUAL close timestamp is strictly AFTER acceptance_timestamp
+    # Binary search: find the first session whose real close is strictly later than `ts_ns`.
     pos = int(np.searchsorted(close_ns, ts_ns, side="right"))
     if pos >= len(sess_ns):
         return None
