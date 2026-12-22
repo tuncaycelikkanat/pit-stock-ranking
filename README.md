@@ -1,7 +1,8 @@
 # `finml-safiml` — Point-in-Time Stock Ranking Research
 
 > **Status:** Frozen for 2027 live forward evaluation (`research-freeze-2027-v1` · commit `2c768cb`).  
-> **Rule #1:** No peeking at the future. If a model cheats, it goes straight to detention.
+> **Rule #1:** No peeking at the future. If a model cheats, it goes straight to detention.  
+> **Presentation:** Final 10-minute slide deck: [`artifacts/presentation/finml-safiml_10min_final.pptx`](artifacts/presentation/finml-safiml_10min_final.pptx) · Charts: [`artifacts/presentation/editorial/`](artifacts/presentation/editorial/)
 
 This project asks one simple question across **291 frozen S&P 500 companies**:
 
@@ -79,6 +80,15 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 ---
 
 ## Quickstart
+
+### Reproducing with Data
+Because `sec_8k_exhibit99_1_full.parquet` (`217 MB`) exceeds GitHub's 100 MB per-file limit, the core datasets are distributed as a single archive under GitHub **Releases** (`finml-safiml_data_v1.zip`). Download it from the Releases page and extract it in the repository root:
+
+```bash
+unzip finml-safiml_data_v1.zip
+```
+
+This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/` paths expected by the pipeline.
 
 ```bash
 # Run the core verification test suite (14 tests)
