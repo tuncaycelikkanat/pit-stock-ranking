@@ -2,7 +2,7 @@
 
 > **Status:** Frozen for 2027 live forward evaluation (`research-freeze-2027-v1` · commit `2c768cb`).  
 > **Rule #1:** No peeking at the future. If a model cheats, it goes straight to detention.  
-> **Presentation:** Final 10-minute slide deck: [`artifacts/presentation/finml-safiml_10min_final.pptx`](artifacts/presentation/finml-safiml_10min_final.pptx) · Charts: [`artifacts/presentation/editorial/`](artifacts/presentation/editorial/)
+> **Presentation:** Final 10-minute slide deck: [`artifacts/presentation/pit-stock-ranking_presentation.pptx`](artifacts/presentation/pit-stock-ranking_presentation.pptx) · Charts: [`artifacts/presentation/editorial/`](artifacts/presentation/editorial/)
 
 This project asks one simple question across **291 frozen S&P 500 companies**:
 
