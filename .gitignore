@@ -34,4 +34,5 @@ artifacts/figures/*
 *.swp
 
 # Release data archives
+pit-stock-ranking_data_*.zip
 finml-safiml_data_*.zip

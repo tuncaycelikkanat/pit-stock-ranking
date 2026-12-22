@@ -1,4 +1,4 @@
-# `finml-safiml` — Point-in-Time Stock Ranking Research
+# `pit-stock-ranking` — Point-in-Time Stock Ranking Research
 
 > **Status:** Frozen for 2027 live forward evaluation (`research-freeze-2027-v1` · commit `2c768cb`).  
 > **Rule #1:** No peeking at the future. If a model cheats, it goes straight to detention.  
@@ -82,10 +82,10 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 ## Quickstart
 
 ### Reproducing with Data
-Because `sec_8k_exhibit99_1_full.parquet` (`217 MB`) exceeds GitHub's 100 MB per-file limit, the core datasets are distributed as a single archive under GitHub **Releases** (`finml-safiml_data_v1.zip`). Download it from the Releases page and extract it in the repository root:
+Because `sec_8k_exhibit99_1_full.parquet` (`217 MB`) exceeds GitHub's 100 MB per-file limit, the core datasets are distributed as a single archive under GitHub **Releases** (`pit-stock-ranking_data_v1.zip`). Download it from the Releases page and extract it in the repository root:
 
 ```bash
-unzip finml-safiml_data_v1.zip
+unzip pit-stock-ranking_data_v1.zip
 ```
 
 This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/` paths expected by the pipeline.
