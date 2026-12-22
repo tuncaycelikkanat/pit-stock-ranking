@@ -65,6 +65,7 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 
 | Folder / File | What It Does |
 |---|---|
+| `src/pit_rank.py` | Parameterized `pit-rank` CLI (`check-data`, `test`, `report`, `run-eval`, `run-news`, `shadow-init`) |
 | `src/audit/canonical_pnl.py` | The honest daily mark-to-market portfolio accountant (netted & un-netted) |
 | `src/audit/sec_calendar.py` | Exact NYSE (`XNYS`) closing bell alignment (handles 1 PM half-days & DST) |
 | `src/audit/canonical_eval_all7.py` | Reproduces the final 7-candidate table + daily `FF5+UMD` HAC regression |
@@ -79,21 +80,42 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 
 ---
 
-## Quickstart
+## How to Run
 
-### Reproducing with Data
-Because `sec_8k_exhibit99_1_full.parquet` (`217 MB`) exceeds GitHub's 100 MB per-file limit, the core datasets are distributed as a single archive under GitHub **Releases** (`pit-stock-ranking_data_v1.zip`). Download it from the Releases page and extract it in the repository root:
+### 1. Clone & Install
+```bash
+git clone https://github.com/tuncaycelikkanat/pit-stock-ranking.git
+cd pit-stock-ranking
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+### 2. Download & Extract the Data Package
+Because `sec_8k_exhibit99_1_full.parquet` (`217 MB`) exceeds GitHub's 100 MB per-file limit, the 8 core datasets are packaged under GitHub **Releases** (`data-v1`). Download [`pit-stock-ranking_data_v1.zip`](https://github.com/tuncaycelikkanat/pit-stock-ranking/releases/tag/data-v1) (`~288 MB`) and extract it in the repository root:
 
 ```bash
 unzip pit-stock-ranking_data_v1.zip
 ```
 
-This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/` paths expected by the pipeline.
+This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/` layout expected by the pipeline.
 
+### 3. Verify Data & Tests
 ```bash
-# Run the core verification test suite (14 tests)
-.venv/bin/pytest tests/test_lab.py tests/test_canonical_pnl.py tests/test_sec_calendar.py
+pit-rank check-data        # Confirm all 8 core data files exist
+pit-rank test              # Run the 14/14 core verification tests
+```
 
-# Initialize the 2027 live shadow news database
-.venv/bin/python -m src.lab.shadow_2027_collector --init-only
+### 4. Inspect Audited Results (Parameterized)
+```bash
+pit-rank report                                  # All 7 candidates, 20 bps one-way
+pit-rank report --fee-bps 50 --candidates core   # 4 deck contenders at 2.5x fees
+pit-rank report --unnetted                       # Conservative un-netted upper bound
+```
+
+### 5. Reproduce Full Experiments
+```bash
+pit-rank run-eval          # Re-run canonical evaluation for all 7 candidates
+pit-rank run-news          # Re-run Exhibit 99.1 study & ticker-masking test
+pit-rank shadow-init       # Initialize the 2027 live shadow news database
 ```

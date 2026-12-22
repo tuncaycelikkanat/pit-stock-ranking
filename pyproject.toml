@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "finml-safiml"
+name = "pit-stock-ranking"
 version = "0.1.0"
-description = "Staleness-Aware Rank-1 FiLM Network for Point-in-Time Quarterly Equity Return Forecasting"
+description = "Point-in-time S&P 500 equity ranking combining prices, SEC fundamentals, ALFRED macro vintages, and 8-K Exhibit 99.1 earnings press releases"
 requires-python = ">=3.11"
 dependencies = [
     "typer>=0.12",
@@ -39,7 +39,7 @@ dev = [
 ]
 
 [project.scripts]
-finml = "src.cli:app"
+pit-rank = "src.pit_rank:app"
 
 [tool.setuptools.packages.find]
 include = ["src*"]
