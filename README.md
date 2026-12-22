@@ -103,7 +103,7 @@ This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/
 ### 3. Verify Data & Tests
 ```bash
 pit-rank check-data        # Confirm all 8 core data files exist
-pit-rank test              # Run the 14/14 core verification tests
+pit-rank test              # Run the 24 verification tests (14 research + 10 CLI)
 ```
 
 ### 4. Inspect Audited Results (Parameterized)
