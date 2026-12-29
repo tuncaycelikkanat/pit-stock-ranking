@@ -1,0 +1,73 @@
+name: Shadow 2027 Daily News Collector
+
+on:
+  schedule:
+    # Mon–Fri at 22:30 UTC (after NYSE close and evening 8-K filings)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install collector dependencies
+        run: pip install --no-cache-dir requests pandas pyarrow
+
+      - name: Restore existing shadow-2027-data archive (if present)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin shadow-2027-data >/dev/null 2>&1; then
+            git fetch origin shadow-2027-data
+            mkdir -p data/shadow_2027
+            git show origin/shadow-2027-data:live_news_2027.sqlite > data/shadow_2027/live_news_2027.sqlite || true
+          else
+            echo "No existing shadow-2027-data branch yet; initializing fresh DB."
+          fi
+
+      - name: Collect live SEC 8-K & Fed feeds
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'pit-stock-ranking research@example.com' }}
+        run: python -m src.lab.shadow_2027_collector --collect --export-parquet
+
+      - name: Upload live_news_2027.parquet artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-2027-live-news
+          path: data/shadow_2027/live_news_2027.parquet
+          retention-days: 90
+
+      - name: Push updated archive to shadow-2027-data branch
+        run: |
+          WORK=$(mktemp -d)
+          if git ls-remote --exit-code --heads origin shadow-2027-data >/dev/null 2>&1; then
+            git worktree add "$WORK" origin/shadow-2027-data
+            git -C "$WORK" checkout -B shadow-2027-data
+          else
+            git worktree add --detach "$WORK"
+            git -C "$WORK" checkout --orphan shadow-2027-data
+            git -C "$WORK" rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp data/shadow_2027/live_news_2027.sqlite "$WORK/live_news_2027.sqlite"
+          cp data/shadow_2027/live_news_2027.parquet "$WORK/live_news_2027.parquet"
+          git -C "$WORK" add live_news_2027.sqlite live_news_2027.parquet
+          if ! git -C "$WORK" diff --cached --quiet; then
+            git -C "$WORK" commit -m "chore(shadow-2027): update live news archive ($(date -u +%Y-%m-%d))"
+            git -C "$WORK" push origin shadow-2027-data
+          else
+            echo "No new items to commit."
+          fi
+          git worktree remove --force "$WORK"

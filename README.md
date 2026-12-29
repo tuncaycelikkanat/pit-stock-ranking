@@ -94,7 +94,9 @@ Note that news strongly lifts `B1` in Long-Only (`+240.2% → +274.6%`), while o
 
 | Folder / File | What It Does |
 |---|---|
-| `src/pit_rank.py` | Parameterized `pit-rank` CLI (`check-data`, `test`, `report`, `run-eval`, `run-news`, `shadow-init`) |
+| `src/pit_rank.py` | Parameterized `pit-rank` CLI (`check-data`, `test`, `report`, `run-eval`, `run-news`, `shadow-*`) |
+| `src/lab/shadow_2027_finbert.py` | Channel B pinned `FinBERT` live scorer with entity masking & SHA-256 fingerprint |
+| `.github/workflows/shadow_2027_daily.yml` | Weekday automated collector archiving live news to `shadow-2027-data` branch |
 | `src/audit/canonical_pnl.py` | The honest daily mark-to-market portfolio accountant (netted & un-netted) |
 | `src/audit/sec_calendar.py` | Exact NYSE (`XNYS`) closing bell alignment (handles 1 PM half-days & DST) |
 | `src/audit/canonical_eval_all7.py` | Reproduces the final 7-candidate table + daily `FF5+UMD` HAC regression |
@@ -133,7 +135,7 @@ This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/
 ### 3. Verify Data & Tests
 ```bash
 pit-rank check-data        # Confirm all 8 core data files exist
-pit-rank test              # Run the 24 verification tests (14 research + 10 CLI)
+pit-rank test              # Run the 28 verification tests (14 research + 10 CLI + 4 shadow)
 ```
 
 ### 4. Inspect Audited Results (Parameterized)
@@ -147,5 +149,17 @@ pit-rank report --unnetted                       # Conservative un-netted upper 
 ```bash
 pit-rank run-eval          # Re-run canonical evaluation for all 7 candidates
 pit-rank run-news          # Re-run Exhibit 99.1 study & ticker-masking test
-pit-rank shadow-init       # Initialize the 2027 live shadow news database
+```
+
+### 6. 2027 Live Shadow News Automation (Channel B)
+A weekday GitHub Actions workflow (`.github/workflows/shadow_2027_daily.yml`) runs every Mon–Fri at `22:30 UTC` to fetch live SEC 8-K Atom and Fed RSS feeds into the dedicated `shadow-2027-data` branch (never touching `main`). Set an optional repository secret `SEC_USER_AGENT` (e.g., `YourName your@email.com`) in **Settings → Secrets and variables → Actions**.
+
+```bash
+pit-rank shadow-init       # Initialize local SQLite archive
+pit-rank shadow-collect    # Fetch live feeds & export Parquet locally
+pit-rank shadow-status     # Inspect archive counts & countdown to 2027-01-15
+
+# Optional: score live 2027+ items with pinned FinBERT (zero look-ahead)
+pip install -e ".[nlp]"
+pit-rank shadow-score --limit 50
 ```

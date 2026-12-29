@@ -15,7 +15,10 @@ runner = CliRunner()
 def test_help_lists_all_commands() -> None:
     result = runner.invoke(pit_rank.app, ["--help"])
     assert result.exit_code == 0
-    for cmd in ("check-data", "test", "report", "run-eval", "run-news", "shadow-init"):
+    for cmd in (
+        "check-data", "test", "report", "run-eval", "run-news",
+        "shadow-init", "shadow-collect", "shadow-score", "shadow-status",
+    ):
         assert cmd in result.output
 
 

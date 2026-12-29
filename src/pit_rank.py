@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import subprocess
 import sys
+from datetime import date
 from enum import Enum
 from pathlib import Path
 from typing import Annotated
@@ -112,7 +114,7 @@ def check_data() -> None:
 def run_tests(
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Show individual test names.")] = False,
 ) -> None:
-    """Run the core verification tests (14 research + 10 CLI)."""
+    """Run the core verification tests (14 research + 10 CLI + 4 shadow)."""
     cmd = [
         sys.executable,
         "-m",
@@ -121,6 +123,7 @@ def run_tests(
         "tests/test_canonical_pnl.py",
         "tests/test_sec_calendar.py",
         "tests/test_pit_rank_cli.py",
+        "tests/test_shadow_2027.py",
     ]
     if verbose:
         cmd.append("-v")
@@ -208,6 +211,76 @@ def run_news() -> None:
 def shadow_init() -> None:
     """Initialize the live 2027 shadow news database."""
     _run_module("src.lab.shadow_2027_collector", "--init-only")
+
+
+@app.command("shadow-collect")
+def shadow_collect() -> None:
+    """Fetch live SEC 8-K & Fed RSS items into SQLite and export Parquet."""
+    _run_module("src.lab.shadow_2027_collector", "--collect", "--export-parquet")
+
+
+@app.command("shadow-score")
+def shadow_score(
+    limit: Annotated[int | None, typer.Option("--limit", help="Maximum unscored items to process.")] = None,
+) -> None:
+    """Score unscored live 2027+ shadow news items with pinned FinBERT (Channel B)."""
+    args = ["--export-parquet"]
+    if limit is not None:
+        args.extend(["--limit", str(limit)])
+    _run_module("src.lab.shadow_2027_finbert", *args)
+
+
+@app.command("shadow-status")
+def shadow_status() -> None:
+    """Inspect the live 2027 shadow news archive and countdown to start date."""
+    db_path = ROOT / "data" / "shadow_2027" / "live_news_2027.sqlite"
+    if not db_path.is_file():
+        console.print(
+            f"[yellow]Shadow database not found:[/yellow] {db_path}\n"
+            "Initialize it with: [cyan]pit-rank shadow-init[/cyan]"
+        )
+        raise typer.Exit(code=0)
+
+    conn = sqlite3.connect(db_path)
+    try:
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        total_items = 0
+        sources = 0
+        min_ts = "-"
+        max_ts = "-"
+        if "shadow_news" in tables:
+            row = conn.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT source_id), MIN(ingested_at_utc), MAX(ingested_at_utc) FROM shadow_news"
+            ).fetchone()
+            total_items, sources = int(row[0] or 0), int(row[1] or 0)
+            min_ts = str(row[2] or "-")
+            max_ts = str(row[3] or "-")
+
+        scored_items = 0
+        matched_items = 0
+        if "finbert_scores" in tables:
+            srow = conn.execute(
+                "SELECT COUNT(*), COUNT(matched_cik) FROM finbert_scores"
+            ).fetchone()
+            scored_items, matched_items = int(srow[0] or 0), int(srow[1] or 0)
+    finally:
+        conn.close()
+
+    days_left = (date(2027, 1, 15) - date.today()).days
+    countdown = f"{days_left} day(s) until 2027-01-15" if days_left > 0 else f"Live since 2027-01-15 ({-days_left}d)"
+
+    table = Table(title="pit-stock-ranking · 2027 Live Shadow Status")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value")
+    table.add_row("Database", str(db_path))
+    table.add_row("Total News Items", str(total_items))
+    table.add_row("Distinct Sources", str(sources))
+    table.add_row("FinBERT Scored", str(scored_items))
+    table.add_row("Matched to Universe", str(matched_items))
+    table.add_row("First Ingested (UTC)", min_ts)
+    table.add_row("Latest Ingested (UTC)", max_ts)
+    table.add_row("Forward Test Start", countdown)
+    console.print(table)
 
 
 if __name__ == "__main__":
