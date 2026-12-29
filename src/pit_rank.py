@@ -340,10 +340,13 @@ def paper_plan(
     equity: Annotated[float, typer.Option("--equity", help="Portfolio equity (USD) for dry-run sizing.")] = 100000.0,
     entry_q: Annotated[float, typer.Option("--entry-q", help="Entry quantile (e.g. 0.20 = Top 20%).")] = 0.20,
     exit_q: Annotated[float, typer.Option("--exit-q", help="Buffer exit quantile (e.g. 0.35).")] = 0.35,
+    cash_buffer: Annotated[float, typer.Option("--cash-buffer", help="Fraction of equity kept as cash cushion (e.g. 0.02 = 2%).")] = 0.02,
     min_trade_usd: Annotated[float, typer.Option("--min-trade-usd", help="Skip orders smaller than this USD amount.")] = 25.0,
     execute: Annotated[bool, typer.Option("--execute", help="Submit orders to Alpaca PAPER API (default is dry-run).")] = False,
 ) -> None:
     """Generate (dry-run default) or execute a paper-trading rebalance blotter."""
+    import requests
+
     from src.live.alpaca_paper import (
         AlpacaPaperClient,
         build_rebalance_orders,
@@ -366,6 +369,7 @@ def paper_plan(
         acct_equity = float(acct["equity"])
         current_positions = client.get_positions()
 
+    deploy_equity = acct_equity * max(0.0, 1.0 - float(cash_buffer))
     target_weights = compute_target_weights(
         scores_df,
         mode=mode.value,
@@ -373,7 +377,7 @@ def paper_plan(
         exit_q=exit_q,
         current_positions=current_positions,
     )
-    orders = build_rebalance_orders(target_weights, current_positions, acct_equity, min_trade_usd=min_trade_usd)
+    orders = build_rebalance_orders(target_weights, current_positions, deploy_equity, min_trade_usd=min_trade_usd)
 
     n_buys = sum(1 for o in orders if o["side"] == "buy")
     n_sells = sum(1 for o in orders if o["side"] == "sell")
@@ -383,7 +387,8 @@ def paper_plan(
 
     console.print(
         f"\n[bold]{tag}[/bold] · mode=[cyan]{mode.value}[/cyan] · col=[cyan]{chosen_col}[/cyan] "
-        f"· date={sig_date} · equity=${acct_equity:,.2f} · buffer={entry_q:.2f}/{exit_q:.2f}"
+        f"· date={sig_date} · equity=${acct_equity:,.2f} (deploy=${deploy_equity:,.2f}, cash_buf={cash_buffer:.1%}) "
+        f"· buffer={entry_q:.2f}/{exit_q:.2f}"
     )
     table = Table(title=f"Rebalance Blotter ({len(orders)} orders: {n_sells} sells / {n_buys} buys — showing top 20)")
     table.add_column("Ticker", style="cyan")
@@ -398,10 +403,19 @@ def paper_plan(
 
     submissions: list[dict] = []
     if execute and client is not None:
+        accepted = 0
+        rejected = 0
         for o in orders:
-            resp = client.submit_notional_order(o["ticker"], o["side"], o["notional_usd"])
-            submissions.append({"ticker": o["ticker"], "order_id": resp.get("id"), "status": resp.get("status")})
-        console.print(f"[green]Submitted {len(submissions)} order(s) to Alpaca PAPER API.[/green]")
+            try:
+                resp = client.submit_notional_order(o["ticker"], o["side"], o["notional_usd"])
+                submissions.append({"ticker": o["ticker"], "order_id": resp.get("id"), "status": resp.get("status")})
+                accepted += 1
+            except requests.RequestException as exc:
+                detail = exc.response.text if getattr(exc, "response", None) is not None else str(exc)
+                console.print(f"[yellow]Rejected {o['side'].upper()} {o['ticker']}:[/yellow] {detail}")
+                submissions.append({"ticker": o["ticker"], "status": "rejected", "error": detail})
+                rejected += 1
+        console.print(f"[green]Submitted {accepted} accepted / {rejected} rejected order(s) to Alpaca PAPER API.[/green]")
 
     log_path = write_rebalance_audit_log(
         mode=mode.value,
