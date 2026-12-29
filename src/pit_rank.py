@@ -17,6 +17,7 @@ from rich.console import Console
 from rich.table import Table
 
 ROOT = Path(__file__).resolve().parents[1]
+LIVE_OUT_DIR = ROOT / "data" / "live_signals"
 RELEASE_URL = "https://github.com/tuncaycelikkanat/pit-stock-ranking/releases/tag/data-v1"
 EVAL_JSON = ROOT / "artifacts" / "audit" / "canonical_eval_all7.json"
 
@@ -128,7 +129,7 @@ def check_data() -> None:
 def run_tests(
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Show individual test names.")] = False,
 ) -> None:
-    """Run the core verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph + 4 paper)."""
+    """Run the core verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph + 4 paper + 3 live)."""
     cmd = [
         sys.executable,
         "-m",
@@ -141,6 +142,7 @@ def run_tests(
         "tests/test_two_layer_arch.py",
         "tests/test_graph_gnn.py",
         "tests/test_alpaca_paper.py",
+        "tests/test_predict_live.py",
     ]
     if verbose:
         cmd.append("-v")
@@ -430,6 +432,62 @@ def paper_plan(
         audit_dir=ROOT / "data" / "paper_trading",
     )
     console.print(f"[dim]Audit log saved: {log_path}[/dim]")
+
+
+@app.command("predict-live")
+def predict_live(
+    as_of: Annotated[str | None, typer.Option("--as-of", help="Forecast date YYYY-MM-DD (uses prices strictly < as_of).")] = None,
+    offline_prices: Annotated[bool, typer.Option("--offline-prices", help="Use local ohlcv_full.parquet instead of yfinance.")] = False,
+) -> None:
+    """Generate fresh strictly-causal B0/B1/B1_LiveNews rankings and SHA-256 manifest."""
+    import pandas as pd
+
+    from src.live.predict_live import (
+        build_live_signals,
+        fetch_recent_ohlcv,
+        load_frozen_universe,
+        load_latest_qmj,
+        load_live_shadow_news,
+        load_offline_ohlcv,
+        save_live_signals,
+    )
+
+    as_of_ts = pd.Timestamp(as_of).normalize() if as_of else pd.Timestamp(date.today()).normalize()
+    universe_df = load_frozen_universe(ROOT)
+
+    if offline_prices:
+        console.print(f"[dim]Loading local OHLCV strictly < {as_of_ts.date()}...[/dim]")
+        ohlcv_df = load_offline_ohlcv(ROOT, universe_df, as_of_ts)
+    else:
+        console.print(f"[dim]Downloading yfinance OHLCV strictly < {as_of_ts.date()} for {len(universe_df)} tickers...[/dim]")
+        ohlcv_df = fetch_recent_ohlcv(universe_df["ticker"].tolist(), as_of_ts)
+
+    qmj_df = load_latest_qmj(as_of_ts, ROOT)
+    news_df = load_live_shadow_news(as_of_ts, ROOT)
+    sig_df = build_live_signals(universe_df, ohlcv_df, qmj_df, as_of_ts, news_df=news_df)
+    pq_path, mf_path = save_live_signals(sig_df, as_of_ts, out_dir=LIVE_OUT_DIR)
+    mf = json.loads(mf_path.read_text(encoding="utf-8"))
+
+    console.print(
+        f"\n[bold]Live Signals Ready[/bold] · as_of=[cyan]{mf['as_of_date']}[/cyan] "
+        f"· max_price_date=[cyan]{mf['max_price_date_used']}[/cyan] "
+        f"· n_tickers={mf['n_tickers']} · live_news={mf['n_with_live_news']}"
+    )
+    console.print(f"[dim]SHA-256: {mf['parquet_sha256']}[/dim]")
+
+    top_tbl = Table(title=f"Top 10 & Bottom 10 (B1 · as_of {mf['as_of_date']})")
+    top_tbl.add_column("Rank", style="dim")
+    top_tbl.add_column("Top Ticker", style="green")
+    top_tbl.add_column("B1", justify="right")
+    top_tbl.add_column("Bottom Ticker", style="red")
+    top_tbl.add_column("B1", justify="right")
+    for i, (trow, brow) in enumerate(zip(mf["top_10_B1"], mf["bottom_10_B1"]), start=1):
+        top_tbl.add_row(str(i), trow["ticker"], f"{trow['B1']:+.3f}", brow["ticker"], f"{brow['B1']:+.3f}")
+    console.print(top_tbl)
+    console.print(
+        f"\n[bold]Next step (dry-run):[/bold]\n"
+        f"  [cyan]pit-rank paper-plan --signals {pq_path} --score-col B1 --mode long_only[/cyan]"
+    )
 
 
 if __name__ == "__main__":
