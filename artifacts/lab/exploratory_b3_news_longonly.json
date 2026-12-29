@@ -1,0 +1,189 @@
+{
+  "executed_at_utc": "2026-12-29T10:30:49.394285+00:00",
+  "elapsed_sec": 185.5,
+  "status": "EXPLORATORY_POST_FREEZE",
+  "frozen_baseline_untouched": "research-freeze-2027-v1",
+  "oof_source": "cache:b3_news_oof.parquet",
+  "n_dates": 102,
+  "market_neutral_ls": {
+    "B0": {
+      "raw_ic": 0.0202,
+      "neutral_ic": 0.0286,
+      "net_20bps_pct": -0.45,
+      "net_50bps_pct": -9.78,
+      "cagr_20bps_pct": -0.05,
+      "sharpe_20bps": 0.0546,
+      "max_dd_20bps_pct": -23.7,
+      "turnover_ann_pct": 367.6,
+      "ff5_mom_alpha_ann_pct": -0.8,
+      "ff5_mom_nw_t21": -0.38
+    },
+    "B1": {
+      "raw_ic": 0.0334,
+      "neutral_ic": 0.0408,
+      "net_20bps_pct": 21.74,
+      "net_50bps_pct": 11.9,
+      "cagr_20bps_pct": 2.23,
+      "sharpe_20bps": 0.2669,
+      "max_dd_20bps_pct": -19.59,
+      "turnover_ann_pct": 315.0,
+      "ff5_mom_alpha_ann_pct": 0.96,
+      "ff5_mom_nw_t21": 0.5
+    },
+    "B1_Ex99_ortho": {
+      "raw_ic": 0.0434,
+      "neutral_ic": 0.0483,
+      "net_20bps_pct": 26.51,
+      "net_50bps_pct": 16.11,
+      "cagr_20bps_pct": 2.67,
+      "sharpe_20bps": 0.3183,
+      "max_dd_20bps_pct": -19.92,
+      "turnover_ann_pct": 320.4,
+      "ff5_mom_alpha_ann_pct": 1.26,
+      "ff5_mom_nw_t21": 0.68
+    },
+    "B2": {
+      "raw_ic": 0.0513,
+      "neutral_ic": 0.0246,
+      "net_20bps_pct": 43.4,
+      "net_50bps_pct": 26.67,
+      "cagr_20bps_pct": 4.12,
+      "sharpe_20bps": 0.4919,
+      "max_dd_20bps_pct": -15.08,
+      "turnover_ann_pct": 463.1,
+      "ff5_mom_alpha_ann_pct": 3.63,
+      "ff5_mom_nw_t21": 1.39
+    },
+    "B3": {
+      "raw_ic": 0.0516,
+      "neutral_ic": 0.0367,
+      "net_20bps_pct": 45.82,
+      "net_50bps_pct": 31.46,
+      "cagr_20bps_pct": 4.32,
+      "sharpe_20bps": 0.5246,
+      "max_dd_20bps_pct": -15.76,
+      "turnover_ann_pct": 387.5,
+      "ff5_mom_alpha_ann_pct": 3.46,
+      "ff5_mom_nw_t21": 1.44
+    },
+    "B3_News_15": {
+      "raw_ic": 0.0579,
+      "neutral_ic": 0.045,
+      "net_20bps_pct": 46.83,
+      "net_50bps_pct": 32.21,
+      "cagr_20bps_pct": 4.4,
+      "sharpe_20bps": 0.5413,
+      "max_dd_20bps_pct": -16.06,
+      "turnover_ann_pct": 391.8,
+      "ff5_mom_alpha_ann_pct": 3.39,
+      "ff5_mom_nw_t21": 1.48
+    },
+    "B3_News_20": {
+      "raw_ic": 0.0589,
+      "neutral_ic": 0.0467,
+      "net_20bps_pct": 45.67,
+      "net_50bps_pct": 31.3,
+      "cagr_20bps_pct": 4.31,
+      "sharpe_20bps": 0.5376,
+      "max_dd_20bps_pct": -16.22,
+      "turnover_ann_pct": 388.1,
+      "ff5_mom_alpha_ann_pct": 3.26,
+      "ff5_mom_nw_t21": 1.46
+    },
+    "B3_News_25": {
+      "raw_ic": 0.0595,
+      "neutral_ic": 0.0474,
+      "net_20bps_pct": 49.58,
+      "net_50bps_pct": 34.75,
+      "cagr_20bps_pct": 4.62,
+      "sharpe_20bps": 0.5793,
+      "max_dd_20bps_pct": -16.34,
+      "turnover_ann_pct": 389.8,
+      "ff5_mom_alpha_ann_pct": 3.54,
+      "ff5_mom_nw_t21": 1.63
+    }
+  },
+  "long_only_top20": {
+    "equal_weight_291": {
+      "n_days": 2248,
+      "cum_pct": 177.24,
+      "cagr_pct": 12.11,
+      "vol_pct": 17.74,
+      "sharpe": 0.7337,
+      "mdd_pct": -35.58,
+      "to_pct": 86.5
+    },
+    "B0": {
+      "n_days": 2248,
+      "cum_pct": 222.09,
+      "cagr_pct": 14.01,
+      "vol_pct": 23.15,
+      "sharpe": 0.6826,
+      "mdd_pct": -33.23,
+      "to_pct": 371.3
+    },
+    "B1": {
+      "n_days": 2248,
+      "cum_pct": 240.24,
+      "cagr_pct": 14.71,
+      "vol_pct": 22.81,
+      "sharpe": 0.7163,
+      "mdd_pct": -32.94,
+      "to_pct": 312.1
+    },
+    "B1_Ex99_ortho": {
+      "n_days": 2248,
+      "cum_pct": 274.6,
+      "cagr_pct": 15.96,
+      "vol_pct": 22.82,
+      "sharpe": 0.7636,
+      "mdd_pct": -33.01,
+      "to_pct": 314.8
+    },
+    "B2": {
+      "n_days": 2248,
+      "cum_pct": 316.43,
+      "cagr_pct": 17.34,
+      "vol_pct": 23.18,
+      "sharpe": 0.8064,
+      "mdd_pct": -35.1,
+      "to_pct": 491.5
+    },
+    "B3": {
+      "n_days": 2248,
+      "cum_pct": 294.65,
+      "cagr_pct": 16.64,
+      "vol_pct": 23.36,
+      "sharpe": 0.7762,
+      "mdd_pct": -34.74,
+      "to_pct": 386.0
+    },
+    "B3_News_15": {
+      "n_days": 2248,
+      "cum_pct": 293.29,
+      "cagr_pct": 16.59,
+      "vol_pct": 23.3,
+      "sharpe": 0.776,
+      "mdd_pct": -35.12,
+      "to_pct": 397.2
+    },
+    "B3_News_20": {
+      "n_days": 2248,
+      "cum_pct": 281.88,
+      "cagr_pct": 16.21,
+      "vol_pct": 23.23,
+      "sharpe": 0.7633,
+      "mdd_pct": -35.23,
+      "to_pct": 395.0
+    },
+    "B3_News_25": {
+      "n_days": 2248,
+      "cum_pct": 295.56,
+      "cagr_pct": 16.67,
+      "vol_pct": 23.3,
+      "sharpe": 0.7788,
+      "mdd_pct": -35.38,
+      "to_pct": 392.7
+    }
+  }
+}

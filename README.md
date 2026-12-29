@@ -51,6 +51,35 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 
 ---
 
+## Post-Freeze Exploratory Findings (v2 Research)
+
+> **Disclosure:** `research-freeze-2027-v1` is untouched. The experiments below were run post-freeze on the same `2017–2025` window (`102` dates) using [`src/lab/exploratory_b3_news_and_longonly.py`](src/lab/exploratory_b3_news_and_longonly.py) (saved to [`artifacts/lab/exploratory_b3_news_longonly.json`](artifacts/lab/exploratory_b3_news_longonly.json)) and are subject to multiple-testing caveats.
+
+### 1. Adding Earnings News (`Ex99_ortho`) to Hybrid AI (`B3`) — Market-Neutral L/S
+| Model | Raw IC | Neut IC | Net `20 bps` | Net `50 bps` | CAGR | Sharpe | MaxDD | TO%/y | `FF5+UMD α (t21)` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`B3`** *(frozen)* | `+0.0516` | `+0.0367` | `+45.82%` | `+31.46%` | `+4.32%` | `+0.52` | `−15.76%` | `387.5` | `+3.46% (+1.44)` |
+| **`B3_News_15`** (`85/15`) | `+0.0579` | `+0.0450` | `+46.83%` | `+32.21%` | `+4.40%` | `+0.54` | `−16.06%` | `391.8` | `+3.39% (+1.48)` |
+| **`B3_News_20`** (`80/20`) | `+0.0589` | `+0.0467` | `+45.67%` | `+31.30%` | `+4.31%` | `+0.54` | `−16.22%` | `388.1` | `+3.26% (+1.46)` |
+| **`B3_News_25`** (`75/25`) | **`+0.0595`** | **`+0.0474`** | **`+49.58%`** | **`+34.75%`** | **`+4.62%`** | **`+0.58`** | `−16.34%` | `389.8` | `+3.54% (+1.63)` |
+
+`B3_News_25` improves IC, net return, Sharpe, and `t21` with nearly unchanged turnover, **though `t21 = +1.63` remains below `2.0` (`INCONCLUSIVE`)**.
+
+### 2. Long-Only Top 20% vs. Equal-Weight All 291 (`20 bps` netted)
+| Strategy | Cum. Net | CAGR | Vol | Sharpe | MaxDD | TO%/y |
+|---|---:|---:|---:|---:|---:|---:|
+| **Equal-Weight All 291** | `+177.2%` | `+12.11%` | `17.7%` | `+0.73` | `−35.6%` | `86.5%` |
+| **`B0` Top 20%** | `+222.1%` | `+14.01%` | `23.2%` | `+0.68` | `−33.2%` | `371.3%` |
+| **`B1` Top 20%** | `+240.2%` | `+14.71%` | `22.8%` | `+0.72` | `−32.9%` | `312.1%` |
+| **`B1_Ex99_ortho` Top 20%** | `+274.6%` | `+15.96%` | `22.8%` | `+0.76` | `−33.0%` | `314.8%` |
+| **`B2` Top 20%** | **`+316.4%`** | **`+17.34%`** | `23.2%` | **`+0.81`** | `−35.1%` | `491.5%` |
+| **`B3` Top 20%** | `+294.6%` | `+16.64%` | `23.4%` | `+0.78` | `−34.7%` | `386.0%` |
+| **`B3_News_25` Top 20%** | `+295.6%` | `+16.67%` | `23.3%` | `+0.78` | `−35.4%` | `392.7%` |
+
+Note that news strongly lifts `B1` in Long-Only (`+240.2% → +274.6%`), while on `B3` its incremental benefit appears primarily in the market-neutral short leg.
+
+---
+
 ## Things We Tested and Proudly Threw in the Trash
 - **LSTM (60-day):** Looked like a rockstar on 2 lucky seeds, collapsed to noise on 5 seeds.
 - **Macro alone (`M`):** Cross-sectional Rank IC = `0.0000` (as expected mathematically!).
@@ -72,6 +101,7 @@ All numbers below come from our audited, **netted daily mark-to-market P&L engin
 | `src/lab/b0_b3_ablation.py` | Fixed-weight `B0–B3` ablation (`LGB` + 60-day late-fusion `GRU`) |
 | `src/lab/fetch_exhibit_99_1.py` | Fast, polite, resumable SEC `Exhibit 99.1` press release downloader |
 | `src/lab/exhibit99_causal_portfolio.py` | Zero-LLM `TF-IDF + Ridge` earnings-text pipeline |
+| `src/lab/exploratory_b3_news_and_longonly.py` | Post-freeze exploratory `B3 + Ex99_ortho` & Long-Only Top 20% evaluation |
 | `src/lab/shadow_2027_collector.py` | Timestamped SQLite/Parquet collector for 2027+ live shadow news |
 | `configs/forward_2027_v1*.json` | Immutable SHA-256-locked manifests for the 2027 forward test |
 | `docs/11_SHADOW_2027_PROTOCOL.md` | Exact rules for 2027 live data & evaluation |
