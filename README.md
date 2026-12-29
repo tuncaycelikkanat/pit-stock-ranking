@@ -105,6 +105,7 @@ Note that news strongly lifts `B1` in Long-Only (`+240.2% → +274.6%`), while o
 | `src/lab/exhibit99_causal_portfolio.py` | Zero-LLM `TF-IDF + Ridge` earnings-text pipeline |
 | `src/lab/exploratory_b3_news_and_longonly.py` | Post-freeze exploratory `B3 + Ex99_ortho` & Long-Only Top 20% evaluation |
 | `src/lab/two_layer_sector_arch.py` | Phase 2A two-layer sector rotation + within-sector decomposition |
+| `src/lab/graph_gnn_spillover.py` | Phase 2B causal peer-graph news spillover (`p=0.0050`) & `GraphSAGE` evaluation |
 | `src/lab/shadow_2027_collector.py` | Timestamped SQLite/Parquet collector for 2027+ live shadow news |
 | `configs/forward_2027_v1*.json` | Immutable SHA-256-locked manifests for the 2027 forward test |
 | `docs/11_SHADOW_2027_PROTOCOL.md` | Exact rules for 2027 live data & evaluation |
@@ -136,7 +137,7 @@ This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/
 ### 3. Verify Data & Tests
 ```bash
 pit-rank check-data        # Confirm all 8 core data files exist
-pit-rank test              # Run the 31 verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer)
+pit-rank test              # Run the 34 verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph)
 ```
 
 ### 4. Inspect Audited Results (Parameterized)

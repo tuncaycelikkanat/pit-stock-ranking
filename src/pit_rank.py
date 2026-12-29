@@ -114,7 +114,7 @@ def check_data() -> None:
 def run_tests(
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Show individual test names.")] = False,
 ) -> None:
-    """Run the core verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer)."""
+    """Run the core verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph)."""
     cmd = [
         sys.executable,
         "-m",
@@ -125,6 +125,7 @@ def run_tests(
         "tests/test_pit_rank_cli.py",
         "tests/test_shadow_2027.py",
         "tests/test_two_layer_arch.py",
+        "tests/test_graph_gnn.py",
     ]
     if verbose:
         cmd.append("-v")
