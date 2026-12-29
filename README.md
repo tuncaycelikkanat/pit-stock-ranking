@@ -106,6 +106,7 @@ Note that news strongly lifts `B1` in Long-Only (`+240.2% → +274.6%`), while o
 | `src/lab/exploratory_b3_news_and_longonly.py` | Post-freeze exploratory `B3 + Ex99_ortho` & Long-Only Top 20% evaluation |
 | `src/lab/two_layer_sector_arch.py` | Phase 2A two-layer sector rotation + within-sector decomposition |
 | `src/lab/graph_gnn_spillover.py` | Phase 2B causal peer-graph news spillover (`p=0.0050`) & `GraphSAGE` evaluation |
+| `src/live/alpaca_paper.py` | Phase 3 paper-only Alpaca executor (`long_only` / `long_short`, buffer, dry-run default) |
 | `src/lab/shadow_2027_collector.py` | Timestamped SQLite/Parquet collector for 2027+ live shadow news |
 | `configs/forward_2027_v1*.json` | Immutable SHA-256-locked manifests for the 2027 forward test |
 | `docs/11_SHADOW_2027_PROTOCOL.md` | Exact rules for 2027 live data & evaluation |
@@ -137,7 +138,7 @@ This restores the exact `data/processed/`, `data/interim/`, and `data/raw/macro/
 ### 3. Verify Data & Tests
 ```bash
 pit-rank check-data        # Confirm all 8 core data files exist
-pit-rank test              # Run the 34 verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph)
+pit-rank test              # Run the 38 verification tests (14 research + 10 CLI + 4 shadow + 3 two-layer + 3 graph + 4 paper)
 ```
 
 ### 4. Inspect Audited Results (Parameterized)
@@ -164,4 +165,13 @@ pit-rank shadow-status     # Inspect archive counts & countdown to 2027-01-15
 # Optional: score live 2027+ items with pinned FinBERT (zero look-ahead)
 pip install -e ".[nlp]"
 pit-rank shadow-score --limit 50
+```
+
+### 7. Paper Trading (`Alpaca Paper`, Dry-Run Default)
+Locked strictly to `https://paper-api.alpaca.markets` (live endpoints are rejected). Add free paper API keys (`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) to `.env` only when ready to submit paper orders.
+
+```bash
+pit-rank paper-status
+pit-rank paper-plan --signals path/to/signals.parquet --score-col B3_News_25 --mode long_only
+pit-rank paper-plan --signals path/to/signals.parquet --score-col B3_News_25 --mode long_short --execute
 ```

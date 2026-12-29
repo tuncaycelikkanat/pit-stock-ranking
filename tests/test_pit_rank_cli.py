@@ -18,6 +18,7 @@ def test_help_lists_all_commands() -> None:
     for cmd in (
         "check-data", "test", "report", "run-eval", "run-news",
         "shadow-init", "shadow-collect", "shadow-score", "shadow-status",
+        "paper-status", "paper-plan",
     ):
         assert cmd in result.output
 
